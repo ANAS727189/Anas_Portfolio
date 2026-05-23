@@ -101,7 +101,7 @@ const Contact = () => {
                 </div>
                 <div className="flex items-center gap-3 text-gray-600 dark:text-gray-400">
                   <Phone className="h-5 w-5" />
-                  <span>+91 8974658710</span>
+                  <span>+91 9794354555</span>
                 </div>
               </div>
             </div>
@@ -159,7 +159,7 @@ const Contact = () => {
                       type="tel"
                       value={formData.phone}
                       onChange={handleInputChange}
-                      placeholder="+91 8974658710"
+                      placeholder="+91 9794354555"
                       className="w-full bg-gray-50 dark:bg-black border-gray-300 dark:border-gray-600 focus:border-blue-500 dark:focus:border-blue-400 rounded-lg"
                     />
                   </div>
