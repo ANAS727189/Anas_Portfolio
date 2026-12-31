@@ -247,6 +247,12 @@ main:has(.admin-scope) { max-width: 82rem; }
   grid-template-columns: minmax(0, 1fr) 11rem minmax(0, 15rem);
   grid-template-areas: 'copy me projects' 'you me projects';
 }
+.hero-mini { position: absolute; top: 0; right: 0; z-index: 1; display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.8rem; border: 1px solid var(--h-line); border-radius: 999px; background: var(--h-card); color: var(--h-muted); transition: border-color 0.2s, color 0.2s; }
+.hero-mini svg:last-child { width: 4.6rem; fill: var(--h-accent); overflow: visible; }
+.hero-mini circle:nth-child(n + 40) { fill: var(--h-ok); }
+.hero-mini:hover, .hero-mini:focus-visible { border-color: var(--h-accent); color: var(--h-accent); }
+.hero-mini:hover circle, .hero-mini:focus-visible circle { animation: hero-mini-wave 0.6s ease-in-out; }
+@keyframes hero-mini-wave { 40% { transform: translateY(-1.4px); } }
 .hero-wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .hero-wires path { fill: none; stroke: var(--h-wire); stroke-width: 1.25; transition: stroke 0.3s; }
 .hero-wires path[data-request] { stroke: color-mix(in srgb, var(--h-you) 50%, transparent); }
@@ -289,7 +295,9 @@ main:has(.admin-scope) { max-width: 82rem; }
   .hero-sys-copy { display: contents; }
   .hero-sys-title { order: 0; position: relative; text-align: center; font-size: 1.5rem; }
   .hero-sys-text { display: none; }
-  .hero-sys-copy > .hero-btn { order: 4; position: relative; }
+  .hero-mini { gap: 0.35rem; padding: 0.4rem 0.5rem; }
+  .hero-mini > svg:first-child { display: none; }
+  .hero-mini svg:last-child { width: 3.25rem; }
   .hero-sys-you { order: 1; align-self: center; margin-top: 0; }
   .hero-reply { min-height: 1.25rem; margin-top: 0.25rem; text-align: center; font-size: 0.75rem; }
   .hero-sys-me { order: 2; flex-direction: row; gap: 0.875rem; text-align: left; align-self: center; }
@@ -300,4 +308,5 @@ main:has(.admin-scope) { max-width: 82rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero .hero-layer, .hero[data-view] .hero-layer:not([inert]), .hero .hero-btn, .hero .hero-node { transition: none; }
+  .hero .hero-mini circle { animation: none; }
 }

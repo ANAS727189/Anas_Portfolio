@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type Ref, useImperativeHandle } from "react";
 import Image from "next/image";
-import { ArrowLeft, ArrowUpRight, Send } from "lucide-react";
+import { ArrowUpRight, RotateCcw, Send } from "lucide-react";
 import { projectsData } from "@/data/projects/projects";
 import site from "@/data/content/site";
 import { along, type Graph, type Point } from "./particles";
@@ -10,6 +10,16 @@ import { along, type Graph, type Point } from "./particles";
 const FEATURED = ["Z-Studio", "Lattice", "Message Broker", "ManTRIX"];
 
 // Looked up by name, so renaming or removing one in /admin just drops its node.
+// 5x7 dot letters for the miniature name that leads back to the big one.
+const GLYPHS: Record<string, string[]> = {
+  A: ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
+  N: ["10001", "11001", "11001", "10101", "10011", "10011", "10001"],
+  S: ["01111", "10000", "10000", "01110", "00001", "00001", "11110"],
+};
+const MINI = [..."ANAS"].flatMap((letter, i) =>
+  GLYPHS[letter].flatMap((row, y) => [...row].flatMap((on, x) => (on === "1" ? [[i * 6 + x, y]] : []))),
+);
+
 const NODES = FEATURED.flatMap((name) => {
   const project = projectsData.find((p) => p.title.toLowerCase().startsWith(name.toLowerCase()));
   const href = project?.liveLink || project?.githubLink;
@@ -149,6 +159,25 @@ export default function SystemView({
         <circle ref={packet} r="7" opacity="0" className="hero-packet" />
       </svg>
 
+      <button
+        ref={backRef}
+        type="button"
+        onClick={() => {
+          cancel();
+          onBack();
+        }}
+        className="hero-mini"
+        aria-label="Back to my name"
+        title="Back to my name"
+      >
+        <RotateCcw size={13} aria-hidden="true" />
+        <svg viewBox="-0.5 -0.5 23 7" aria-hidden="true">
+          {MINI.map(([x, y]) => (
+            <circle key={`${x}-${y}`} cx={x} cy={y} r="0.42" style={{ animationDelay: `${x * 30}ms` }} />
+          ))}
+        </svg>
+      </button>
+
       <div className="hero-sys-copy">
         <p className="hero-sys-title">
           Hi, I&apos;m {hero.name}.<span>I build systems.</span>
@@ -156,12 +185,6 @@ export default function SystemView({
         <p className="hero-sys-text">
           {hero.intro}, {hero.outro}
         </p>
-        <button ref={backRef} type="button" onClick={() => {
-            cancel();
-            onBack();
-          }} className="hero-btn hero-btn-ghost">
-          <ArrowLeft size={16} aria-hidden="true" /> Back to my name
-        </button>
       </div>
 
       <div className="hero-sys-you">
