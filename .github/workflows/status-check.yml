@@ -5,6 +5,13 @@ on:
     # Every 15 minutes, off the hour to avoid GitHub's busiest slots.
     - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
+  # Records at once when the checker changes, without waiting for the schedule.
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/status-check.yml
+      - scripts/status-check.mjs
+      - src/lib/status/core.mjs
 
 permissions:
   contents: write # status-data branch

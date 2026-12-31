@@ -17,8 +17,8 @@ export type HistoryState =
   | { state: "unavailable" };
 
 // Only URLs from the committed project data are ever requested.
-const runChecks = unstable_cache(
-  async (targets: Target[]) => ({
+async function probe(targets: Target[]) {
+  return {
     checkedAt: new Date().toISOString(),
     services: await Promise.all(
       targets.map(async (target): Promise<ServiceStatus> => {
@@ -28,12 +28,13 @@ const runChecks = unstable_cache(
         return { ...target, result: slow ? { ...result, code: 1 } : result };
       })
     ),
-  }),
-  ["status-checks"],
-  { revalidate: STATUS_REVALIDATE_SECONDS }
-);
+  };
+}
 
-export const getStatus = () => runChecks(buildTargets(projectsData));
+const runChecks = unstable_cache(probe, ["status-checks"], { revalidate: STATUS_REVALIDATE_SECONDS });
+
+/** `fresh` skips the five-minute cache, for the Refresh button. */
+export const getStatus = (fresh = false) => (fresh ? probe : runChecks)(buildTargets(projectsData));
 
 async function fetchHistoryFile(): Promise<Response> {
   const repo = process.env.GITHUB_REPO || "ANAS727189/Anas_Portfolio";
@@ -51,22 +52,20 @@ async function fetchHistoryFile(): Promise<Response> {
 }
 
 // Errors throw so that a failed read is never cached.
-const loadHistory = unstable_cache(
-  async (): Promise<HistoryState> => {
-    const res = await fetchHistoryFile();
-    if (res.status === 404) return { state: "collecting" };
-    if (!res.ok) throw new Error(`Status history returned ${res.status}`);
-    const data: unknown = await res.json();
-    if (!isHistory(data)) throw new Error("Status history had an unexpected shape");
-    return { state: "ok", history: data };
-  },
-  ["status-history"],
-  { revalidate: STATUS_REVALIDATE_SECONDS }
-);
+async function readHistory(): Promise<HistoryState> {
+  const res = await fetchHistoryFile();
+  if (res.status === 404) return { state: "collecting" };
+  if (!res.ok) throw new Error(`Status history returned ${res.status}`);
+  const data: unknown = await res.json();
+  if (!isHistory(data)) throw new Error("Status history had an unexpected shape");
+  return { state: "ok", history: data };
+}
 
-export async function getHistory(): Promise<HistoryState> {
+const loadHistory = unstable_cache(readHistory, ["status-history"], { revalidate: STATUS_REVALIDATE_SECONDS });
+
+export async function getHistory(fresh = false): Promise<HistoryState> {
   try {
-    return await loadHistory();
+    return await (fresh ? readHistory() : loadHistory());
   } catch (error) {
     console.warn("Status history unavailable:", error instanceof Error ? error.message : error);
     return { state: "unavailable" };

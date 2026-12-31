@@ -11,7 +11,7 @@ export const PET_LINES = [
   "go on, then.",
 ];
 
-export const AMBIENT = ["mrrp.", "hold me. or don't.", "i knock things over for a living.", "long-press me to play."];
+export const AMBIENT = ["mrrp.", "hold me. or don't.", "i knock things over for a living.", "long-press me. there is a whole menu."];
 
 const PAGES: [string, string[]][] = [
   ["/projects", ["ooh, projects. i sat on most of them.", "pick one. i'll supervise."]],

@@ -5,6 +5,7 @@ export const DATA_BRANCH = "status-data";
 export const DATA_FILE = "status.json";
 export const MAX_CHECKS = 96; // ~24h at one run per 15 minutes
 export const MAX_DAYS = 90;
+export const MAX_INCIDENTS = 40; // per service
 
 /** Check codes, as stored in the history file. */
 export const DOWN = 0;
@@ -105,7 +106,15 @@ export async function checkUrl(url, timeoutMs) {
 }
 
 /**
- * @typedef {{url: string, title: string, checks: [number, number, number | null][], days: Record<string, [number, number, number]>}} TargetHistory
+ * An unbroken run of checks that were not "up". Times are Unix seconds of checks;
+ * `to` is the first good check afterwards, or null while it is still going.
+ * @typedef {{from: number, to: number | null, code: number, reason: string | null, http: number | null, checks: number}} Incident
+ */
+
+/**
+ * A day is [up, degraded, down, summed response ms, timed responses]. The last two,
+ * `incidents` and `last` are absent from files written by earlier versions.
+ * @typedef {{url: string, title: string, checks: [number, number, number | null][], days: Record<string, [number, number, number, number?, number?]>, incidents?: Incident[], last?: {http: number | null, reason: string | null}}} TargetHistory
  * @typedef {{version: 1, since: string, updatedAt: string, targets: Record<string, TargetHistory>}} History
  */
 
@@ -133,6 +142,28 @@ export function lastDays(now, count) {
 }
 
 /**
+ * @param {Incident[]} previous
+ * @param {CheckResult} result
+ * @param {number} stamp
+ * @returns {Incident[]}
+ */
+function trackIncidents(previous, result, stamp) {
+  const cutoff = stamp - MAX_DAYS * 86_400;
+  const list = previous.filter((i) => i.to === null || i.to >= cutoff).map((i) => ({ ...i }));
+  const open = list.find((i) => i.to === null);
+  if (result.code === UP) {
+    if (open) open.to = stamp;
+  } else if (!open) {
+    list.push({ from: stamp, to: null, code: result.code, reason: result.reason, http: result.http, checks: 1 });
+  } else {
+    open.checks += 1;
+    // Keep the cause of the worst check seen (a lower code is worse).
+    if (result.code < open.code) Object.assign(open, { code: result.code, reason: result.reason, http: result.http });
+  }
+  return list.slice(-MAX_INCIDENTS);
+}
+
+/**
  * Returns a new, bounded history with this run appended. Targets that are no
  * longer listed are dropped.
  *
@@ -152,15 +183,25 @@ export function appendRun(previous, run, now) {
     // A changed URL is a different service: start its history again.
     const base = old && old.url === url ? old : null;
     const days = Object.fromEntries(Object.entries(base?.days ?? {}).filter(([day]) => keep.has(day)));
-    const [up, degraded, down] = days[today] ?? [0, 0, 0];
+    const [up, degraded, down, msSum = 0, msCount = 0] = days[today] ?? [0, 0, 0];
+    const timed = result.ms !== null;
     days[today] = [
       up + (result.code === UP ? 1 : 0),
       degraded + (result.code === DEGRADED ? 1 : 0),
       down + (result.code === DOWN ? 1 : 0),
+      msSum + (result.ms ?? 0),
+      msCount + (timed ? 1 : 0),
     ];
     /** @type {[number, number, number | null]} */
     const check = [stamp, result.code, result.ms];
-    targets[id] = { url, title, checks: [...(base?.checks ?? []), check].slice(-MAX_CHECKS), days };
+    targets[id] = {
+      url,
+      title,
+      checks: [...(base?.checks ?? []), check].slice(-MAX_CHECKS),
+      days,
+      incidents: trackIncidents(base?.incidents ?? [], result, stamp),
+      last: { http: result.http, reason: result.reason },
+    };
   }
   return { version: 1, since: previous?.since ?? now.toISOString(), updatedAt: now.toISOString(), targets };
 }

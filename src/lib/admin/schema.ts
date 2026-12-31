@@ -121,10 +121,10 @@ export const contentSchemas = {
   site: object('Profile', {
     hero: object('Hero', {
       name: text('Name', { max: 40 }),
-      headline: text('Headline', { max: 80, help: 'Shown after "Hi, I\'m <name> ~"' }),
+      headline: text('Headline', { max: 80, help: 'Start of the large home page heading, followed by the first intro' }),
       avatar: image('Avatar'),
-      intro: long('Intro (before the tech badges)', { max: 300 }),
-      outro: long('Intro (after the tech badges)', { max: 400 }),
+      intro: long('Intro (finishes the home page heading)', { max: 300 }),
+      outro: long('Intro (second part, on the "See what I build" view)', { max: 400 }),
       resumeUrl: text('Resume / CV link', { max: 500, format: 'link' }),
       highlights: list(
         'Highlight pills',
