@@ -213,9 +213,6 @@ main:has(.admin-scope) { max-width: 82rem; }
 .hero[data-view='name'] .hero-layer:not([inert]) { transition: opacity 0.5s 0.25s, visibility 0s; }
 
 .hero-name { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; text-align: center; }
-.hero-hint { font-size: 0.7rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--h-muted); }
-.hero-hint-touch { display: none; }
-@media (hover: none) { .hero-hint-mouse { display: none; } .hero-hint-touch { display: inline; } }
 .hero-namebox {
   display: flex; align-items: center; justify-content: center; width: 100%; height: clamp(7rem, 32svh, 17rem);
   font-family: 'Hanken Grotesk', sans-serif; font-weight: 800; font-size: min(24vw, 13rem); line-height: 1; text-transform: uppercase;
@@ -282,7 +279,6 @@ main:has(.admin-scope) { max-width: 82rem; }
 @media (max-width: 767px) {
   .hero-name { gap: 0.625rem; }
   .hero-namebox { height: clamp(5.5rem, 16svh, 10rem); }
-  .hero-hint { font-size: 0.625rem; }
   .hero-badges { gap: 0.25rem; }
   .hero-badges li { padding: 0 0.35rem; font-size: 0.75rem; }
   .hero-chips { gap: 0.375rem; }

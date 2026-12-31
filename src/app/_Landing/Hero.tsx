@@ -147,10 +147,6 @@ const Hero = () => {
       <canvas ref={canvas} className="hero-canvas" aria-hidden="true" />
 
       <div className="hero-layer hero-name" inert={view !== "name"}>
-        <p className="hero-hint" aria-hidden="true">
-          <span className="hero-hint-mouse">Move your mouse through the name</span>
-          <span className="hero-hint-touch">Tap the name</span>
-        </p>
         <div ref={nameBox} className="hero-namebox" aria-hidden="true">
           {/* Shown only if the canvas never starts (no JavaScript, very old browser). */}
           <span>{hero.name}</span>
