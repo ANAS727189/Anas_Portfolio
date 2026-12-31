@@ -1,10 +1,9 @@
 import { achievementsData } from '@/data/achievements/achievements';
 
-const BADGE: Record<string, { label: string; className: string }> = {
-  '3x Hackathon Wins':              { label: 'Hackathon',   className: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300' },
-  'ICPC Asia West Rank 93':         { label: 'Competitive', className: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300' },
-  'Codeforces Expert (1614)':       { label: 'Competitive', className: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300' },
-  'Inter-College Event at Scale':   { label: 'Organiser',   className: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300' },
+const BADGE = {
+  Hackathon: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300',
+  Competitive: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
+  Organiser: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300',
 };
 
 const Achievements = () => {
@@ -16,7 +15,6 @@ const Achievements = () => {
 
         <div className="grid gap-4 sm:grid-cols-2">
           {achievementsData.map((achievement) => {
-            const badge = BADGE[achievement.title];
             return (
               <article
                 key={achievement.title}
@@ -24,9 +22,9 @@ const Achievements = () => {
               >
                 <div className="flex items-start justify-between gap-3">
                   <h4 className="text-lg font-semibold leading-snug">{achievement.title}</h4>
-                  {badge && (
-                    <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap flex-shrink-0 ${badge.className}`}>
-                      {badge.label}
+                  {achievement.badge && (
+                    <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap flex-shrink-0 ${BADGE[achievement.badge]}`}>
+                      {achievement.badge}
                     </span>
                   )}
                 </div>

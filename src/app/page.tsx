@@ -1,4 +1,5 @@
 import Hero from "./_Landing/Hero";
+import ZPlayground from "./_Landing/ZPlayground";
 import Experience from "./_Landing/Experience";
 import Project from "./_Landing/Project";
 import OpenSource from "./_Landing/OpenSource";
@@ -11,6 +12,9 @@ import Contact from "./_Landing/Contact";
 import WalkingCat from "@/components/WalkingCat";
 import { generateMetadata as getMeta } from "@/config/Meta";
 
+// Refresh GitHub/LeetCode data at most once an hour.
+export const revalidate = 3600;
+
 export async function generateMetadata() {
   return getMeta("/");
 }
@@ -22,6 +26,10 @@ export default function Home() {
       <div className="relative">
         <Hero />
         <WalkingCat variant="black" />
+      </div>
+
+      <div className="relative">
+        <ZPlayground />
       </div>
 
       {/* Tuxedo — dapper black-and-white gentleman */}

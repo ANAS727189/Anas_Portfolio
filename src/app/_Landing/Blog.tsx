@@ -1,8 +1,9 @@
 import { getAllBlogs } from '@/lib/blogs';
 import ClientBlog from '@/components/ClientBlog';
+import { toBlogCard } from '@/lib/blog-card';
 
 export default async function Blog() {
-  const blogs = (await getAllBlogs()).slice(0, 2);
+  const blogs = (await getAllBlogs()).slice(0, 2).map(toBlogCard);
 
   return (
     <section id="blogs" className="bg-white dark:bg-black text-gray-900 dark:text-white py-12">

@@ -1,12 +1,14 @@
 "use client";
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Send, Mail, Phone, MessageSquare, User } from 'lucide-react'
-import emailjs from 'emailjs-com'
-import { toast } from "sonner"
+import { toast } from 'sonner'
+import site from '@/data/content/site'
+import { sendContactMessage } from '@/app/contact/sendContactMessage'
+import Honeypot from '@/app/contact/Honeypot'
 
 
 const Contact = () => {
@@ -27,39 +29,26 @@ const Contact = () => {
     }))
   }
 
-   const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
-  setIsSubmitting(true);
-  console.log(
-  "Service ID:", process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID,
-  "Template ID:", process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID,
-  "Public Key:", process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY
-);
+  const honeypot = useRef<HTMLInputElement>(null)
+  const [result, setResult] = useState<'sent' | 'failed' | null>(null)
 
-
-  try {
-    await emailjs.send(
-      process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID!,
-      process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID!,
-      {
-        from_name: formData.name,
-        from_email: formData.email,
-        phone: formData.phone,
-        subject: "Portfolio Contact Form",
-        message: formData.message,
-      },
-      process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY!
-    );
-    toast("✅ Message sent!");
-    setFormData({ name: "", phone: "", email: "", message: "" });
-  } catch (error) {
-    console.error("EmailJS error:", error);
-    toast("❌ Failed to send");
-  } finally {
-    setIsSubmitting(false);
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setIsSubmitting(true)
+    setResult(null)
+    try {
+      await sendContactMessage(formData, honeypot.current?.value ?? '')
+      setResult('sent')
+      setFormData({ name: '', phone: '', email: '', message: '' })
+      toast('Message sent!')
+    } catch (error) {
+      console.error('Contact form error:', error)
+      setResult('failed')
+      toast('Failed to send')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
-};
-
 
   return (
     <section className="bg-white dark:bg-black text-gray-900 dark:text-white py-16">
@@ -84,7 +73,7 @@ const Contact = () => {
             <div className="bg-white dark:bg-black rounded-2xl p-8 h-full shadow-md dark:shadow-none">
               <div className="flex items-center gap-3 mb-6">
                 <div className="p-3 bg-blue-500/10 dark:bg-blue-400/10 rounded-lg">
-                  <Mail className="h-6 w-6 text-blue-500 dark:text-blue-400" />
+                  <Mail aria-hidden="true" className="h-6 w-6 text-blue-500 dark:text-blue-400" />
                 </div>
                 <h3 className="text-2xl font-semibold">Let's Talk</h3>
               </div>
@@ -96,12 +85,12 @@ const Contact = () => {
               
               <div className="space-y-4">
                 <div className="flex items-center gap-3 text-gray-600 dark:text-gray-400">
-                  <Mail className="h-5 w-5" />
-                  <span>anas23khan083@gmail.com</span>
+                  <Mail aria-hidden="true" className="h-5 w-5" />
+                  <span className="break-all">{site.contact.email}</span>
                 </div>
                 <div className="flex items-center gap-3 text-gray-600 dark:text-gray-400">
-                  <Phone className="h-5 w-5" />
-                  <span>+91 9794354555</span>
+                  <Phone aria-hidden="true" className="h-5 w-5" />
+                  <span>{site.contact.phone}</span>
                 </div>
               </div>
             </div>
@@ -112,7 +101,7 @@ const Contact = () => {
             <div className="bg-white dark:bg-black rounded-2xl p-8 h-full shadow-md dark:shadow-none">
               <div className="flex items-center gap-3 mb-6">
                 <div className="p-3 bg-green-500/10 dark:bg-green-400/10 rounded-lg">
-                  <MessageSquare className="h-6 w-6 text-green-500 dark:text-green-400" />
+                  <MessageSquare aria-hidden="true" className="h-6 w-6 text-green-500 dark:text-green-400" />
                 </div>
                 <h3 className="text-2xl font-semibold">Send me a message</h3>
               </div>
@@ -122,13 +111,14 @@ const Contact = () => {
               </p>
 
               <form onSubmit={handleSubmit} className="space-y-6">
+                <Honeypot ref={honeypot} />
                 {/* Name Field */}
                 <div className="space-y-2">
                   <Label 
                     htmlFor="name" 
                     className="text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center gap-2"
                   >
-                    <User className="h-4 w-4" />
+                    <User aria-hidden="true" className="h-4 w-4" />
                     Full Name
                   </Label>
                   <Input
@@ -150,7 +140,7 @@ const Contact = () => {
                       htmlFor="phone" 
                       className="text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center gap-2"
                     >
-                      <Phone className="h-4 w-4" />
+                      <Phone aria-hidden="true" className="h-4 w-4" />
                       Phone Number
                     </Label>
                     <Input
@@ -159,7 +149,7 @@ const Contact = () => {
                       type="tel"
                       value={formData.phone}
                       onChange={handleInputChange}
-                      placeholder="+91 9794354555"
+                      placeholder="Your phone number"
                       className="w-full bg-gray-50 dark:bg-black border-gray-300 dark:border-gray-600 focus:border-blue-500 dark:focus:border-blue-400 rounded-lg"
                     />
                   </div>
@@ -169,7 +159,7 @@ const Contact = () => {
                       htmlFor="email" 
                       className="text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center gap-2"
                     >
-                      <Mail className="h-4 w-4" />
+                      <Mail aria-hidden="true" className="h-4 w-4" />
                       Email Address
                     </Label>
                     <Input
@@ -191,7 +181,7 @@ const Contact = () => {
                     htmlFor="message" 
                     className="text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center gap-2"
                   >
-                    <MessageSquare className="h-4 w-4" />
+                    <MessageSquare aria-hidden="true" className="h-4 w-4" />
                     Message
                   </Label>
                   <Textarea
@@ -219,11 +209,21 @@ const Contact = () => {
                     </>
                   ) : (
                     <>
-                      <Send className="h-5 w-5" />
+                      <Send aria-hidden="true" className="h-5 w-5" />
                       Send Message
                     </>
                   )}
                 </Button>
+
+                <p role="status" className="text-sm text-gray-600 dark:text-gray-400">
+                  {result === 'sent' && 'Message sent. I will get back to you.'}
+                  {result === 'failed' && (
+                    <span className="text-rose-600 dark:text-rose-400">
+                      Your message was not sent. Email me at{' '}
+                      <a className="underline" href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
+                    </span>
+                  )}
+                </p>
               </form>
             </div>
           </div>

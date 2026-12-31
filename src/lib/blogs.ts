@@ -65,10 +65,14 @@ export const getAllBlogs = async (): Promise<Blog[]> => {
 };
 
 export const getBlogBySlug = async (slug: string): Promise<Blog | null> => {
+  // Slugs are file names; never let one walk out of the blogs folder.
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug)) return null;
   try {
     const filePath = path.join(blogsDirectory, `${slug}.mdx`);
     const fileContent = await fs.readFile(filePath, "utf-8");
     const { data, content } = matter(fileContent);
+    // Drafts must not be reachable by URL, same rule as getAllBlogs.
+    if (!data.isPublished) return null;
     // console.log("DEBUG date string:", JSON.stringify(data.date));
     const rawDate = new Date(data.date);
 

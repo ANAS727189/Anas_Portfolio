@@ -3,10 +3,11 @@
 import * as React from 'react'
 import type { JSX } from 'react'
 import Image from 'next/image'
-import { ArrowDownRight, ArrowUpRight, Code2, Crown, Github, Globe, Medal, Minus, Trophy } from 'lucide-react'
+import { Code2, Crown, Github, Globe, Medal, Trophy } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { useProjectsCatalog } from '@/lib/useProjectsCatalog'
+import TryLive from '@/components/lab/TryLive'
+import { getProjectKey, useProjectsCatalog } from '@/lib/useProjectsCatalog'
 import {
   SiReact,
   SiNextdotjs,
@@ -48,6 +49,10 @@ import {
   SiSocketdotio,
   SiVercel,
   SiVite,
+  SiPrisma,
+  SiFramer,
+  SiSqlite,
+  SiClerk,
 } from 'react-icons/si'
 
 const techIcons: Record<string, JSX.Element> = {
@@ -111,7 +116,11 @@ const techIcons: Record<string, JSX.Element> = {
   'Mongoose': <SiMongodb size={16} />,
   'Gemini-api': <SiPython size={16} />,
   'shadcn': <SiReact size={16} />,
-  'Clerk': <SiReact size={16} />,
+  'Clerk': <SiClerk size={16} />,
+  'Prisma': <SiPrisma size={16} />,
+  'Framer Motion': <SiFramer size={16} />,
+  'SQLite': <SiSqlite size={16} />,
+  'Cobra': <SiGo size={16} />,
   'SERP-API': <SiPython size={16} />,
   'Crunchbase API': <SiPython size={16} />,
   'Zustand': <SiReact size={16} />,
@@ -142,6 +151,9 @@ const getTechIcon = (tech: string): JSX.Element => {
 const Project = () => {
   const { allProjects, topThree } = useProjectsCatalog()
   const podiumProjects = [topThree[1], topThree[0], topThree[2]].filter(Boolean)
+  // Cards skip whatever the podium already shows (the podium renders only with three picks)
+  const podiumKeys = new Set(podiumProjects.length === 3 ? podiumProjects.map(getProjectKey) : [])
+  const cardProjects = allProjects.filter((project) => !podiumKeys.has(getProjectKey(project))).slice(0, 4)
 
   const rankStyles: Record<number, string> = {
     1: 'md:-mt-4 md:scale-105 border-yellow-400/70 dark:border-yellow-300/40 bg-gradient-to-b from-yellow-50 to-white dark:from-[#1a1608] dark:to-[#111] shadow-[0_0_50px_rgba(250,204,21,0.22)] z-10',
@@ -167,38 +179,6 @@ const Project = () => {
     3: 'h-14 bg-amber-600/90 text-white',
   }
 
-  const getTrendBadge = (trend?: 'up' | 'down' | 'steady' | 'new', delta?: number) => {
-    if (trend === 'new') {
-      return (
-        <span className="inline-flex items-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 px-2 py-0.5 text-xs font-semibold">
-          NEW
-        </span>
-      )
-    }
-
-    if (trend === 'up') {
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300 px-2 py-0.5 text-xs font-semibold">
-          <ArrowUpRight size={13} /> +{delta ?? 1}
-        </span>
-      )
-    }
-
-    if (trend === 'down') {
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300 px-2 py-0.5 text-xs font-semibold">
-          <ArrowDownRight size={13} /> -{delta ?? 1}
-        </span>
-      )
-    }
-
-    return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300 px-2 py-0.5 text-xs font-semibold">
-        <Minus size={13} /> 0
-      </span>
-    )
-  }
-
   return (
     <section id="projects" className="bg-white dark:bg-black text-gray-900 dark:text-white py-12">
       <div className="max-w-6xl mx-auto px-4">
@@ -207,12 +187,9 @@ const Project = () => {
 
         {podiumProjects.length === 3 && (
           <div className="mb-12 rounded-3xl border border-gray-200 dark:border-gray-800 bg-gradient-to-b from-white to-gray-50 dark:from-[#0f0f0f] dark:to-black p-5 sm:p-7">
-            <div className="flex items-center justify-between gap-3 flex-wrap mb-6">
-              <div>
-                <p className="text-sm font-semibold tracking-wide text-blue-500 dark:text-blue-400 uppercase">Weekly standings</p>
-                <h4 className="text-2xl font-bold text-gray-900 dark:text-white">Top Project Podium</h4>
-              </div>
-              <div className="text-xs text-gray-500 dark:text-gray-400">Updated this week</div>
+            <div className="mb-6">
+              <p className="text-sm font-semibold tracking-wide text-blue-500 dark:text-blue-400 uppercase">Top picks</p>
+              <h4 className="text-2xl font-bold text-gray-900 dark:text-white">Project Podium</h4>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-y-5 md:gap-y-8 gap-x-4 md:gap-x-8 lg:gap-x-10 items-end">
@@ -226,16 +203,15 @@ const Project = () => {
                   >
                     {rank === 1 && (
                       <div className="absolute -top-3 right-3 rounded-full bg-yellow-400 text-black text-[10px] font-extrabold px-2.5 py-1 tracking-wide">
-                        CHAMPION PICK
+                        TOP PICK
                       </div>
                     )}
 
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center">
                       <div className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full ${rankBadgeStyles[rank]}`}>
                         {rankIcons[rank]}
                         #{rank}
                       </div>
-                      {getTrendBadge(project.weeklyTrend, project.weeklyDelta)}
                     </div>
 
                     <h5 className="mt-3 text-lg font-semibold text-gray-900 dark:text-white">{project.title}</h5>
@@ -256,23 +232,26 @@ const Project = () => {
                       {project.liveLink && (
                         <a
                           href={project.liveLink}
+                          aria-label={`${project.title} live link`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="hover:text-gray-900 dark:hover:text-white transition-colors"
                         >
-                          <Globe size={18} />
+                          <Globe size={18} aria-hidden="true" />
                         </a>
                       )}
                       {project.githubLink && (
                         <a
                           href={project.githubLink}
+                          aria-label={`${project.title} GitHub repository`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="hover:text-gray-900 dark:hover:text-white transition-colors"
                         >
-                          <Github size={18} />
+                          <Github size={18} aria-hidden="true" />
                         </a>
                       )}
+                      <TryLive path={project.labPath} title={project.title} className="ml-auto" />
                     </div>
                   </div>
 
@@ -287,7 +266,7 @@ const Project = () => {
         )}
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-2">
-          {allProjects.slice(0, 4).map((project) => (
+          {cardProjects.map((project) => (
             <div
               key={project.title}
               className="rounded-2xl p-[1px] hover:scale-[1.02] transition-transform duration-200 bg-gray-200 dark:bg-black"
@@ -314,21 +293,23 @@ const Project = () => {
                       {project.liveLink && (
                         <a
                           href={project.liveLink}
+                          aria-label={`${project.title} live link`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white transition-colors"
                         >
-                          <Globe size={20} />
+                          <Globe size={20} aria-hidden="true" />
                         </a>
                       )}
                       {project.githubLink && (
                         <a
                           href={project.githubLink}
+                          aria-label={`${project.title} GitHub repository`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white transition-colors"
                         >
-                          <Github size={20} />
+                          <Github size={20} aria-hidden="true" />
                         </a>
                       )}
                     </div>
@@ -353,6 +334,7 @@ const Project = () => {
                         </span>
                       ))}
                     </div>
+                    <TryLive path={project.labPath} title={project.title} className="mt-4" />
                   </div>
                 </div>
               </div>

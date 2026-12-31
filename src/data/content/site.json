@@ -1,0 +1,84 @@
+{
+  "hero": {
+    "name": "Anas",
+    "headline": "Software Engineer.",
+    "avatar": "/my-cartoon.png",
+    "intro": "I build end-to-end software products",
+    "outro": "combining full-stack execution with strong problem-solving, system design, and performance-focused engineering.",
+    "resumeUrl": "https://drive.google.com/file/d/1G1FHcVm0xa0mVGFJmspr8clXg9ptcKLj/view?usp=sharing",
+    "highlights": [
+      {
+        "icon": "trophy",
+        "text": "3x Hackathon Winner"
+      },
+      {
+        "icon": "sparkles",
+        "text": "ICPC 2025 Regionalist"
+      }
+    ],
+    "techBadges": [
+      {
+        "label": "Typescript",
+        "alt": "Typescript",
+        "src": "/techstack/typescript.svg"
+      },
+      {
+        "label": "React",
+        "alt": "React",
+        "src": "/techstack/react.svg"
+      },
+      {
+        "label": "Next.js",
+        "alt": "Next.js",
+        "src": "/techstack/nextjs.svg"
+      },
+      {
+        "label": "Node.js",
+        "alt": "Node.js",
+        "src": "/techstack/nodejs.svg"
+      },
+      {
+        "label": "Golang",
+        "alt": "Golang",
+        "src": "/techstack/golang.svg"
+      },
+      {
+        "label": "Docker",
+        "alt": "Docker",
+        "src": "/techstack/docker.svg"
+      },
+      {
+        "label": "MongoDB",
+        "alt": "MongoDB",
+        "src": "/techstack/mongodb.png"
+      }
+    ]
+  },
+  "about": {
+    "name": "Anas",
+    "image": "/my-cartoon.png",
+    "description": "I'm a software engineer and open source contributor focused on shipping reliable products fast. I work across full-stack systems (frontend + backend), with strong problem-solving from competitive programming. Recent highlights include 3x hackathon wins, ICPC Asia West Kanpur Regional Rank 93, and contributions to LFortran, SymPy, Go tools, and Learning Equality Studio."
+  },
+  "contact": {
+    "email": "anas23khan083@gmail.com",
+    "phone": "+91 9794354555"
+  },
+  "socials": [
+    {
+      "label": "LinkedIn",
+      "href": "https://www.linkedin.com/in/anas-khan83/"
+    },
+    {
+      "label": "GitHub",
+      "href": "https://www.github.com/ANAS727189/"
+    },
+    {
+      "label": "Twitter",
+      "href": "https://www.x.com/Anas_is_me/"
+    },
+    {
+      "label": "Email",
+      "href": "mailto:anas23khan083@gmail.com"
+    }
+  ]
+}

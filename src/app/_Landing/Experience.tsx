@@ -58,8 +58,8 @@ const Experience = () => {
                   <div className="flex items-center gap-2">
                     <h4 className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">{item.companyName}</h4>
                     {item.link && (
-                      <Link href={item.link} target="_blank" rel="noopener noreferrer">
-                        <Globe className="w-4 h-4 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors" />
+                      <Link href={item.link} target="_blank" rel="noopener noreferrer" aria-label={`${item.companyName} website`}>
+                        <Globe aria-hidden="true" className="w-4 h-4 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors" />
                       </Link>
                     )}
                   </div>
@@ -68,7 +68,7 @@ const Experience = () => {
               </div>
               <div className="text-sm sm:text-md text-gray-500 dark:text-gray-400 sm:text-right sm:min-w-[120px]">
                 <p>{item.duration}</p>
-                <p>{item.type}</p>
+                {item.type && <p>{item.type}</p>}
               </div>
             </div>
 

@@ -1,23 +1,18 @@
+// Content lives in ../data/content/site.json and is edited from /admin.
 import { Linkedin, Github, Twitter, Mail } from "lucide-react";
+import site from "../data/content/site";
 
-export const techBadges = [
-  { src: "/techstack/typescript.svg", alt: "Typescript", label: "Typescript" },
-  { src: "/techstack/react.svg", alt: "React", label: "React" },
-  { src: "/techstack/nextjs.svg", alt: "Next.js", label: "Next.js" },
-  { src: "/techstack/nodejs.svg", alt: "Node.js", label: "Node.js" },
-  { src: "/techstack/golang.svg", alt: "Golang", label: "Golang" },
-  { src: "/techstack/docker.svg", alt: "Docker", label: "Docker" },
-  { src: "/techstack/mongodb.png", alt: "MongoDB", label: "MongoDB" },
-];
+export const techBadges = site.hero.techBadges;
+
 export const heroConfig = {
-  name: 'Anas',
-  title: 'A Full Stack web developer.',
-  avatar: '/my-cartoon.png',
+  name: site.hero.name,
+  title: `A ${site.hero.headline}`,
+  avatar: site.hero.avatar,
   buttons: [
     {
       variant: 'outline',
       text: 'Resume / CV',
-      href: '/resume',
+      href: site.hero.resumeUrl,
       icon: 'CV',
     },
     {
@@ -29,30 +24,15 @@ export const heroConfig = {
   ],
 };
 
+const socialStyles = {
+  LinkedIn: { icon: Linkedin, hoverColor: "hover:text-[#0077B5]" },
+  GitHub: { icon: Github, hoverColor: "hover:text-blue-500" },
+  Twitter: { icon: Twitter, hoverColor: "hover:text-[#1DA1F2]" },
+  Email: { icon: Mail, hoverColor: "hover:text-blue-400" },
+};
 
-export const socialLinks = [
-  {
-    href: "https://www.linkedin.com/in/anas-k-71b473296/",
-    icon: Linkedin,
-    label: "LinkedIn",
-    hoverColor: "hover:text-[#0077B5]",
-  },
-  {
-    href: "https://www.github.com/ANAS727189/",
-    icon: Github,
-    label: "GitHub",
-    hoverColor: "hover:text-blue-500",
-  },
-  {
-    href: "https://www.x.com/Anas_is_me/",
-    icon: Twitter,
-    label: "Twitter",
-    hoverColor: "hover:text-[#1DA1F2]",
-  },
-  {
-    href: "mailto:anas23khan083@gmail.com",
-    icon: Mail,
-    label: "Email",
-    hoverColor: "hover:text-blue-400",
-  },
-];
+export const socialLinks = site.socials.map(({ label, href }) => ({
+  href,
+  label,
+  ...socialStyles[label as keyof typeof socialStyles],
+}));

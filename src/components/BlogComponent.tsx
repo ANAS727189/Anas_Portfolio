@@ -3,10 +3,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Code2 } from 'lucide-react';
 import { getBlogTechIcon } from '@/config/blogIcons';
-import { Blog } from '@/types/blog';
+import type { BlogCard } from '@/lib/blog-card';
 
 interface ClientBlogsProps {
-  blogs: Blog[];
+  blogs: BlogCard[];
 }
 
 export default function ClientBlogs({ blogs }: ClientBlogsProps) {

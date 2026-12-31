@@ -34,7 +34,7 @@ export default function Callout({ type = "info", children }: CalloutProps) {
   return (
     <div 
       className={`my-4 p-4 rounded-r-md transition-colors duration-200 ${style.light}`} 
-      role="alert"
+      role="note"
     >
       <div className="flex items-center gap-2 font-semibold mb-2">
         <span className="text-lg" aria-hidden="true">{style.icon}</span>

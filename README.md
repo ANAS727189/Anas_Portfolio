@@ -1,6 +1,6 @@
-# Anas Khan - Full Stack Developer & UI/UX Designer
+# Anas Khan - Software Engineer
 
-Portfolio website of **Anas Khan**, Full Stack Developer and UI/UX Designer.
+Portfolio website of **Anas Khan**, Software Engineer.
 
 ## 🚀 About Me
 B.Tech Computer Science student specializing in full-stack development, Web3, blockchain, and compiler design. 3x Hackathon Winner and Open Source Contributor.
@@ -10,7 +10,7 @@ B.Tech Computer Science student specializing in full-stack development, Web3, bl
 
 ## 📧 Contact
 - **Email**: anas23khan083@gmail.com
-- **LinkedIn**: [linkedin.com/in/anas-khan83](https://linkedin.com/in/anas-khan83)
+- **LinkedIn**: [linkedin.com/in/anas-khan83](https://www.linkedin.com/in/anas-khan83/)
 - **GitHub**: [github.com/ANAS727189](https://github.com/ANAS727189)
 - **Twitter**: [@Anas_is_me](https://twitter.com/Anas_is_me)
 - **LeetCode**: [Anas_Khan83](https://leetcode.com/u/Anas_Khan83/)
@@ -43,5 +43,5 @@ NFT-based event ticketing platform on Ethereum with AI agent.
 
 ---
 
-**Anas Khan** | Full Stack Developer & UI/UX Designer
+**Anas Khan** | Software Engineer
 © 2026 All Rights Reserved

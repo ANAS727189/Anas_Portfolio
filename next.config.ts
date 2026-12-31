@@ -1,25 +1,25 @@
 import createMDX from '@next/mdx';
 import type { NextConfig } from 'next';
-import withPWAInit from 'next-pwa';
-
-const withPWA = withPWAInit({
-  dest: "public",
-  disable: process.env.NODE_ENV === "development",
-  register: true,
-  skipWaiting: true,
-});
+import imageHosts from './src/lib/imageHosts.json';
 
 const nextConfig: NextConfig = {
   pageExtensions: ['js', 'jsx', 'ts', 'tsx', 'md', 'mdx'],
+  async headers() {
+    const headers = [
+      { key: 'X-Frame-Options', value: 'DENY' },
+      { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'Referrer-Policy', value: 'same-origin' },
+      { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+    ];
+    return [
+      { source: '/admin/:path*', headers },
+      { source: '/api/admin/:path*', headers },
+    ];
+  },
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'avatars.githubusercontent.com',
-        port: '',
-        pathname: '/**',
-      },
-    ],
+    // Shared with the admin screen so it only accepts image URLs next/image can render.
+    remotePatterns: imageHosts.map((pattern) => ({ ...pattern, protocol: 'https' as const })),
     unoptimized: false,
     formats: ['image/webp', 'image/avif'],
   },
@@ -28,4 +28,4 @@ const nextConfig: NextConfig = {
 
 const withMDX = createMDX({});
 
-export default withPWA(withMDX(nextConfig));
+export default withMDX(nextConfig);

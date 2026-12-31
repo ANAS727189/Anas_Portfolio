@@ -1,363 +1,179 @@
-"use client";
-import React, { useState, useEffect } from "react";
-import { Activity, Calendar, GitCommit, TrendingUp } from "lucide-react";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
+import React from "react";
+import { GitMerge } from "lucide-react";
+import {
+  GITHUB_PROFILE_URL,
+  type ContributionCalendar,
+  type ContributionDay,
+  type MergedPullRequests,
+} from "@/lib/github";
 
-interface CommitData {
-  date: string;
-  commits: number;
-  day: string;
-}
+const LEVEL_CLASS = [
+  "bg-gray-100 dark:bg-gray-800/70",
+  "bg-blue-200 dark:bg-blue-950",
+  "bg-blue-400 dark:bg-blue-800",
+  "bg-blue-600 dark:bg-blue-600",
+  "bg-blue-800 dark:bg-blue-400",
+];
 
-interface WeeklyData {
-  week: string;
-  commits: number;
-}
+const SHOWN_PULLS = 6;
 
-interface MonthlyData {
-  month: string;
-  commits: number;
-}
+const formatDate = (date: string, options: Intl.DateTimeFormatOptions) =>
+  new Date(date).toLocaleDateString("en-US", { ...options, timeZone: "UTC" });
 
-const GitHubCommitHistory: React.FC = () => {
-  const [commitData, setCommitData] = useState<CommitData[]>([]);
-  const [weeklyData, setWeeklyData] = useState<WeeklyData[]>([]);
-  const [monthlyData, setMonthlyData] = useState<MonthlyData[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [activeView, setActiveView] = useState<'daily' | 'weekly' | 'monthly'>('daily');
-  const [totalCommits, setTotalCommits] = useState(0);
-  const [streak, setStreak] = useState(0);
-  const [avgCommitsPerDay, setAvgCommitsPerDay] = useState(0);
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-  // In-memory cache
-  const [cache, setCache] = useState<{
-    data: any;
-    timestamp: number;
-  }>({
-    data: null,
-    timestamp: 0
-  });
-
-  const CACHE_DURATION = 60 * 60 * 1000; // 1 hour
-
-  const isCacheValid = () => {
-    const now = new Date().getTime();
-    return cache.timestamp && (now - cache.timestamp < CACHE_DURATION);
-  };
-
-  // Generate mock data (replace with actual GitHub API calls)
-  const generateMockData = () => {
-    const dailyData: CommitData[] = [];
-    const weeklyData: WeeklyData[] = [];
-    const monthlyData: MonthlyData[] = [];
-    
-    const today = new Date();
-    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    
-    let totalCommits = 0;
-    let currentStreak = 0;
-    let tempStreak = 0;
-    
-    // Generate daily data for last 30 days
-    for (let i = 29; i >= 0; i--) {
-      const date = new Date(today);
-      date.setDate(date.getDate() - i);
-      const commits = Math.floor(Math.random() * 8); // 0-7 commits per day
-      
-      dailyData.push({
-        date: date.toISOString().split('T')[0],
-        commits,
-        day: days[date.getDay()]
-      });
-      
-      totalCommits += commits;
-      
-      // Calculate streak
-      if (commits > 0) {
-        tempStreak++;
-        currentStreak = Math.max(currentStreak, tempStreak);
-      } else {
-        tempStreak = 0;
-      }
-    }
-    
-    // Generate weekly data for last 12 weeks
-    for (let i = 11; i >= 0; i--) {
-      const date = new Date(today);
-      date.setDate(date.getDate() - (i * 7));
-      const commits = Math.floor(Math.random() * 25) + 5; // 5-30 commits per week
-      
-      weeklyData.push({
-        week: `Week ${12 - i}`,
-        commits
-      });
-    }
-    
-    // Generate monthly data for last 6 months
-    for (let i = 5; i >= 0; i--) {
-      const date = new Date(today);
-      date.setMonth(date.getMonth() - i);
-      const commits = Math.floor(Math.random() * 80) + 20; // 20-100 commits per month
-      
-      monthlyData.push({
-        month: months[date.getMonth()],
-        commits
-      });
-    }
-    
-    return {
-      dailyData,
-      weeklyData,
-      monthlyData,
-      totalCommits,
-      streak: currentStreak,
-      avgCommitsPerDay: Number((totalCommits / 30).toFixed(1))
-    };
-  };
-
-  useEffect(() => {
-    const fetchCommitData = async () => {
-      setLoading(true);
-      
-      // Check cache first
-      if (isCacheValid() && cache.data) {
-        const data = cache.data;
-        setCommitData(data.dailyData);
-        setWeeklyData(data.weeklyData);
-        setMonthlyData(data.monthlyData);
-        setTotalCommits(data.totalCommits);
-        setStreak(data.streak);
-        setAvgCommitsPerDay(data.avgCommitsPerDay);
-        setLoading(false);
-        return;
-      }
-      
-      try {
-        // For now, using mock data. Replace with actual GitHub API calls
-        const data = generateMockData();
-        
-        setCommitData(data.dailyData);
-        setWeeklyData(data.weeklyData);
-        setMonthlyData(data.monthlyData);
-        setTotalCommits(data.totalCommits);
-        setStreak(data.streak);
-        setAvgCommitsPerDay(data.avgCommitsPerDay);
-        
-        // Update cache
-        setCache({
-          data,
-          timestamp: new Date().getTime()
-        });
-      } catch (error) {
-        console.error("Error fetching commit data:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchCommitData();
-  }, []);
-
-  const getCurrentData = () => {
-    switch (activeView) {
-      case 'weekly':
-        return weeklyData;
-      case 'monthly':
-        return monthlyData;
-      default:
-        return commitData;
-    }
-  };
-
-  const getDataKey = () => {
-    switch (activeView) {
-      case 'weekly':
-        return 'week';
-      case 'monthly':
-        return 'month';
-      default:
-        return 'day';
-    }
-  };
-
-  const CustomTooltip = ({ active, payload, label }: any) => {
-    if (active && payload && payload.length) {
-      return (
-        <div className="bg-white dark:bg-black p-3 rounded-lg shadow-lg border border-gray-200 dark:border-gray-600">
-          <p className="text-gray-900 dark:text-white font-medium">{label}</p>
-          <p className="text-blue-500">
-            Commits: <span className="font-bold">{payload[0].value}</span>
-          </p>
-        </div>
-      );
-    }
-    return null;
-  };
-
-  if (loading) {
-    return (
-      <div className="rounded-2xl p-[1px] bg-gray-200 dark:bg-black mb-8">
-        <div className="bg-white dark:bg-black rounded-2xl p-8 shadow-md dark:shadow-none">
-          <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
-          </div>
-        </div>
-      </div>
-    );
+function summarise(days: ContributionDay[]) {
+  let longest = 0;
+  let run = 0;
+  for (const day of days) {
+    run = day.count > 0 ? run + 1 : 0;
+    longest = Math.max(longest, run);
   }
+  // An empty today does not end a streak that was alive yesterday.
+  let index = days.length - 1;
+  if (days[index]?.count === 0) index -= 1;
+  let current = 0;
+  while (index >= 0 && days[index].count > 0) {
+    current += 1;
+    index -= 1;
+  }
+  return { longest, current, active: days.filter((day) => day.count > 0).length };
+}
 
+function Calendar({ calendar }: { calendar: ContributionCalendar }) {
+  const days = calendar.weeks.flat();
+  const { longest, current, active } = summarise(days);
   const stats = [
-    {
-      value: totalCommits,
-      label: "Total Commits",
-      icon: <GitCommit className="w-4 h-4" />,
-      color: "text-blue-500"
-    },
-    {
-      value: streak,
-      label: "Current Streak",
-      icon: <Activity className="w-4 h-4" />,
-      color: "text-green-500"
-    },
-    {
-      value: avgCommitsPerDay,
-      label: "Avg/Day",
-      icon: <TrendingUp className="w-4 h-4" />,
-      color: "text-purple-500"
-    },
-    {
-      value: commitData.filter(d => d.commits > 0).length,
-      label: "Active Days",
-      icon: <Calendar className="w-4 h-4" />,
-      color: "text-orange-500"
-    }
+    { value: calendar.total, label: "Contributions" },
+    { value: active, label: "Active days" },
+    { value: current, label: "Current streak (days)" },
+    { value: longest, label: "Longest streak (days)" },
   ];
 
   return (
-    <div className="rounded-2xl p-[1px] bg-gray-200 dark:bg-black mb-8 mt-12">
-      <div className="bg-white dark:bg-black rounded-2xl p-8 shadow-md dark:shadow-none">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
-          <div>
-            <h4 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-              Commit Activity
-            </h4>
-            <p className="text-gray-600 dark:text-gray-400">
-              Track your coding consistency and contribution patterns
-            </p>
+    <>
+      <dl className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        {stats.map((stat) => (
+          <div key={stat.label} className="flex flex-col-reverse">
+            <dt className="text-sm text-gray-500 dark:text-gray-400">{stat.label}</dt>
+            <dd className="text-2xl font-bold tabular-nums text-gray-900 dark:text-white">
+              {stat.value.toLocaleString("en-US")}
+            </dd>
           </div>
-          
-          {/* View Toggle */}
-          <div className="flex bg-gray-100 dark:bg-gray-800 rounded-lg p-1 mt-4 sm:mt-0">
-            {(['daily', 'weekly', 'monthly'] as const).map((view) => (
-              <button
-                key={view}
-                onClick={() => setActiveView(view)}
-                className={`px-3 py-1 rounded-md text-sm font-medium transition-colors capitalize ${
-                  activeView === view
-                    ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
-                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-                }`}
-              >
-                {view}
-              </button>
-            ))}
-          </div>
-        </div>
+        ))}
+      </dl>
 
-        {/* Stats */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          {stats.map((stat, index) => (
-            <div key={index} className="bg-gray-50 dark:bg-black rounded-lg p-4">
-              <div className={`${stat.color} flex items-center gap-2 mb-1`}>
-                {stat.icon}
-                <span className="text-xl font-bold">{stat.value}</span>
+      {/* rtl on the scroller makes narrow screens open on the newest weeks. */}
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label="Contribution calendar, scrolls sideways"
+        className="overflow-x-auto pb-2 [direction:rtl] rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
+      >
+        <div
+          role="img"
+          aria-label={`${plural(calendar.total, "contribution")} in the last year, on ${plural(active, "day")}`}
+          className="flex gap-[3px] w-max min-w-full [direction:ltr]"
+        >
+          {calendar.weeks.map((week, weekIndex) => {
+            const month = week[0]?.date.slice(0, 7);
+            const previous = calendar.weeks[weekIndex - 1]?.[0]?.date.slice(0, 7);
+            const offset = week[0] ? new Date(week[0].date).getUTCDay() : 0;
+            return (
+              <div key={week[0]?.date ?? weekIndex} className="flex flex-1 min-w-[11px] flex-col gap-[3px]">
+                <span className="h-4 w-0 whitespace-nowrap text-[10px] leading-4 text-gray-500 dark:text-gray-400">
+                  {weekIndex > 0 && weekIndex < calendar.weeks.length - 2 && month !== previous
+                    ? formatDate(week[0].date, { month: "short" })
+                    : ""}
+                </span>
+                {/* The first week can start mid-week. */}
+                {Array.from({ length: offset }, (_, i) => (
+                  <span key={i} className="aspect-square" />
+                ))}
+                {week.map((day) => (
+                  <span
+                    key={day.date}
+                    title={`${formatDate(day.date, { day: "numeric", month: "short", year: "numeric" })}: ${plural(day.count, "contribution")}`}
+                    className={`aspect-square rounded-[2px] ${LEVEL_CLASS[day.level]}`}
+                  />
+                ))}
               </div>
-              <div className="text-sm text-gray-500 dark:text-gray-400">
-                {stat.label}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Chart */}
-        <div className="h-64 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            {activeView === 'daily' ? (
-              <LineChart data={getCurrentData()}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#374151" opacity={0.3} />
-                <XAxis 
-                  dataKey={getDataKey()} 
-                  tick={{ fontSize: 12, fill: '#6B7280' }}
-                  stroke="#6B7280"
-                />
-                <YAxis 
-                  tick={{ fontSize: 12, fill: '#6B7280' }}
-                  stroke="#6B7280"
-                />
-                <Tooltip content={<CustomTooltip />} />
-                <Line 
-                  type="monotone" 
-                  dataKey="commits" 
-                  stroke="#3B82F6" 
-                  strokeWidth={2}
-                  dot={{ fill: '#3B82F6', strokeWidth: 2, r: 4 }}
-                  activeDot={{ r: 6, stroke: '#3B82F6', strokeWidth: 2 }}
-                />
-              </LineChart>
-            ) : (
-              <BarChart data={getCurrentData()}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#374151" opacity={0.3} />
-                <XAxis 
-                  dataKey={getDataKey()} 
-                  tick={{ fontSize: 12, fill: '#6B7280' }}
-                  stroke="#6B7280"
-                />
-                <YAxis 
-                  tick={{ fontSize: 12, fill: '#6B7280' }}
-                  stroke="#6B7280"
-                />
-                <Tooltip content={<CustomTooltip />} />
-                <Bar 
-                  dataKey="commits" 
-                  fill="#3B82F6"
-                  radius={[4, 4, 0, 0]}
-                />
-              </BarChart>
-            )}
-          </ResponsiveContainer>
-        </div>
-
-        {/* Activity Heatmap Preview */}
-        <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
-          <h5 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">
-            Recent Activity
-          </h5>
-          <div className="grid grid-cols-7 gap-1 max-w-md">
-            {commitData.slice(-21).map((day, index) => (
-              <div
-                key={index}
-                className={`w-3 h-3 rounded-sm ${
-                  day.commits === 0 
-                    ? 'bg-gray-200 dark:bg-gray-700'
-                    : day.commits <= 2
-                    ? 'bg-blue-200 dark:bg-blue-900'
-                    : day.commits <= 4
-                    ? 'bg-blue-400 dark:bg-blue-700'
-                    : 'bg-blue-600 dark:bg-blue-500'
-                }`}
-                title={`${day.date}: ${day.commits} commits`}
-              />
-            ))}
-          </div>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-            Last 3 weeks activity
-          </p>
+            );
+          })}
         </div>
       </div>
+
+      <div className="mt-1 flex items-center justify-end gap-1 text-xs text-gray-500 dark:text-gray-400" aria-hidden="true">
+        Less
+        {LEVEL_CLASS.map((level) => (
+          <span key={level} className={`h-[10px] w-[10px] rounded-[2px] ${level}`} />
+        ))}
+        More
+      </div>
+    </>
+  );
+}
+
+function PullRequests({ pulls }: { pulls: MergedPullRequests }) {
+  return (
+    <div className="mt-8 border-t border-gray-200 dark:border-gray-800 pt-6">
+      <h5 className="flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-white">
+        <GitMerge className="h-4 w-4 text-purple-500" aria-hidden="true" />
+        Merged into other people&apos;s repositories
+      </h5>
+      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+        {plural(pulls.externalCount, "public pull request")} merged there, plus {pulls.ownCount} in my own repositories.
+      </p>
+      {pulls.external.length > 0 && (
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+          {pulls.external.slice(0, SHOWN_PULLS).map((pull) => (
+            <li key={pull.url} className="min-w-0">
+              <a
+                href={pull.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block h-full rounded-lg border border-gray-200 dark:border-gray-800 p-3 transition-colors hover:border-purple-400 dark:hover:border-purple-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
+              >
+                <span className="block truncate text-xs font-semibold text-purple-600 dark:text-purple-400">{pull.repo}</span>
+                <span className="mt-0.5 block break-words text-sm text-gray-900 dark:text-white">{pull.title}</span>
+                <span className="mt-1 block text-xs text-gray-500 dark:text-gray-400">
+                  Merged {formatDate(pull.mergedAt, { day: "numeric", month: "short", year: "numeric" })}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
-};
+}
+
+interface Props {
+  calendar: ContributionCalendar | null;
+  pulls: MergedPullRequests | null;
+}
+
+const GitHubCommitHistory = ({ calendar, pulls }: Props) => (
+  <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-black p-5 sm:p-8 mb-8 mt-12">
+    <h4 className="text-2xl font-bold text-gray-900 dark:text-white">Contribution Activity</h4>
+    <p className="mb-6 mt-1 text-gray-600 dark:text-gray-400">The last year on GitHub.</p>
+    {calendar ? (
+      <Calendar calendar={calendar} />
+    ) : (
+      <p className="text-gray-700 dark:text-gray-300">
+        The contribution calendar is unavailable right now.{" "}
+        <a
+          href={GITHUB_PROFILE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-blue-500 hover:text-blue-600 dark:text-blue-400"
+        >
+          See it on GitHub
+        </a>
+      </p>
+    )}
+    {pulls && <PullRequests pulls={pulls} />}
+  </div>
+);
 
 export default GitHubCommitHistory;

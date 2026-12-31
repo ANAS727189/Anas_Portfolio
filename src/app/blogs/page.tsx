@@ -1,5 +1,6 @@
 import { getAllBlogs } from '@/lib/blogs';
 import ClientBlogs from '@/components/BlogComponent'
+import { toBlogCard } from '@/lib/blog-card';
 import BackButton from '@/components/BackButton';
 import { generateMetadata as getMeta } from "@/config/Meta";
 
@@ -8,7 +9,7 @@ export async function generateMetadata() {
 }
 
 export default async function Blogs() {
-  const blogs = await getAllBlogs();
+  const blogs = (await getAllBlogs()).map(toBlogCard);
 
   return (
     <section className="max-w-5xl mx-auto px-4 py-10 bg-white dark:bg-black text-gray-900 dark:text-white">

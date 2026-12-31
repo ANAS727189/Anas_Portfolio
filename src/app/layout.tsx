@@ -1,12 +1,15 @@
-import type { Viewport } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import Script from "next/script";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SiteCat from "@/components/cat/SiteCat";
+import Terminal from "@/components/terminal/Terminal";
 import { Toaster } from "@/components/ui/sonner";
 import { generatePersonSchema, generateWebSiteSchema } from "@/lib/structured-data";
+import { siteConfig } from "@/config/Meta";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,6 +22,11 @@ const geistMono = Geist_Mono({
 });
 
 
+// Resolves relative social-image URLs on pages that do not set their own base.
+export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
+};
+
 export const generateViewport = (): Viewport => ({
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
@@ -26,8 +34,6 @@ export const generateViewport = (): Viewport => ({
   ],
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: "cover",
 });
 
@@ -59,8 +65,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           src="//gc.zgo.at/count.js"
         />
         <Navbar />
-        <main className="max-w-5xl mx-auto p-4">{children}</main>
+        {/* scroll-mt keeps anchored sections clear of the sticky navbar */}
+        <main className="max-w-5xl mx-auto p-4 [&_section]:scroll-mt-20">{children}</main>
         <Footer />
+        <SiteCat />
+        <Terminal />
         <Analytics />
         <Toaster />
       </body>

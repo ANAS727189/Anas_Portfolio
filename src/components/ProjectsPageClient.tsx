@@ -4,6 +4,7 @@ import React from 'react'
 import Image from 'next/image'
 import { Code2, Github, Globe } from 'lucide-react'
 import BackButton from '@/components/BackButton'
+import TryLive from '@/components/lab/TryLive'
 import type { JSX } from 'react'
 import {
   SiReact,
@@ -46,6 +47,10 @@ import {
   SiSocketdotio,
   SiVercel,
   SiVite,
+  SiPrisma,
+  SiFramer,
+  SiSqlite,
+  SiClerk,
 } from 'react-icons/si'
 import { useProjectsCatalog } from '@/lib/useProjectsCatalog'
 
@@ -111,7 +116,11 @@ const techIcons: Record<string, JSX.Element> = {
   Mongoose: <SiMongodb size={18} />,
   'Gemini-api': <SiPython size={18} />,
   shadcn: <SiReact size={18} />,
-  Clerk: <SiReact size={18} />,
+  Clerk: <SiClerk size={18} />,
+  'Prisma': <SiPrisma size={18} />,
+  'Framer Motion': <SiFramer size={18} />,
+  'SQLite': <SiSqlite size={18} />,
+  'Cobra': <SiGo size={18} />,
   'SERP-API': <SiPython size={18} />,
   'Crunchbase API': <SiPython size={18} />,
   Zustand: <SiReact size={18} />,
@@ -178,21 +187,23 @@ const ProjectsPageClient = () => {
                     {project.liveLink && (
                       <a
                         href={project.liveLink}
+                        aria-label={`${project.title} live link`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white transition-colors"
                       >
-                        <Globe size={20} />
+                        <Globe size={20} aria-hidden="true" />
                       </a>
                     )}
                     {project.githubLink && (
                       <a
                         href={project.githubLink}
+                        aria-label={`${project.title} GitHub repository`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white transition-colors"
                       >
-                        <Github size={20} />
+                        <Github size={20} aria-hidden="true" />
                       </a>
                     )}
                   </div>
@@ -213,6 +224,7 @@ const ProjectsPageClient = () => {
                       </span>
                     ))}
                   </div>
+                  <TryLive path={project.labPath} title={project.title} className="mt-4" />
                 </div>
               </div>
             </div>

@@ -16,6 +16,9 @@ interface BlogPostProps {
   params: Promise<{ slug: string }>;
 }
 
+// Only the slugs from generateStaticParams (published posts) exist; others 404.
+export const dynamicParams = false;
+
 export async function generateMetadata({ params }: BlogPostProps): Promise<Metadata> {
   const { slug } = await params;
   const blog = await getBlogBySlug(slug);

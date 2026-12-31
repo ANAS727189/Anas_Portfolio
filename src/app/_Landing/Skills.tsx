@@ -24,6 +24,7 @@ const ELEMENT_MAP: Record<string, { sym: string; cat: 'lang' | 'fw' | 'tool' }> 
   'AWS':         { sym: 'Aws', cat: 'tool' },
   'PostgreSQL':  { sym: 'Pg',  cat: 'tool' },
   'MongoDB':     { sym: 'Mg',  cat: 'tool' },
+  'Prisma':      { sym: 'Pr',  cat: 'tool' },
   'Git':         { sym: 'Gt',  cat: 'tool' },
   'LangChain':   { sym: 'Lc',  cat: 'tool' },
   'FAISS':       { sym: 'Fs',  cat: 'tool' },
@@ -61,7 +62,7 @@ const Skills = () => {
   const allItems = skillsData.flatMap((g) => g.items);
 
   return (
-    <section id="skills" className="bg-white dark:bg-black text-gray-900 dark:text-white py-12">
+    <section id="skills" className="overflow-x-clip bg-white dark:bg-black text-gray-900 dark:text-white py-12">
       <div className="max-w-6xl mx-auto px-4">
         <p className="text-lg text-blue-500 dark:text-blue-400 font-semibold">Technical</p>
         <h3 className="text-4xl font-bold mb-3 text-gray-900 dark:text-white">Skills</h3>
@@ -79,8 +80,12 @@ const Skills = () => {
         {/* Grid */}
         <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-8 xl:grid-cols-10 gap-1 justify-items-center">
           {allItems.map((skill, idx) => {
-            const meta = ELEMENT_MAP[skill];
-            if (!meta) return null;
+            // Skills added from /admin get a symbol from their name and their group's colour.
+            const group = skillsData.find((g) => g.items.includes(skill))?.category;
+            const meta = ELEMENT_MAP[skill] ?? {
+              sym: skill.slice(0, 2),
+              cat: group === 'Languages' ? 'lang' : group === 'Frameworks' ? 'fw' : 'tool',
+            };
             const s = CAT_STYLES[meta.cat];
             return (
               <div

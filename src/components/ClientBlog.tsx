@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Code2 } from 'lucide-react';
 import { getBlogTechIcon } from '@/config/blogIcons';
-import { Blog } from '@/types/blog';
+import type { BlogCard } from '@/lib/blog-card';
 
 interface ClientBlogProps {
-  blogs: Blog[];
+  blogs: BlogCard[];
 }
 
 export default function ClientBlog({ blogs }: ClientBlogProps) {

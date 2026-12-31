@@ -41,11 +41,12 @@ const OpenSourcePage = () => {
               <h4 className="text-xl font-semibold">{item.project}</h4>
               <a
                 href={item.link}
+                aria-label={`${item.project} contributions`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-gray-500 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
               >
-                <ExternalLink size={18} />
+                <ExternalLink size={18} aria-hidden="true" />
               </a>
             </div>
 

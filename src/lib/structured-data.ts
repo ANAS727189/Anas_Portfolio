@@ -1,88 +1,53 @@
 import { siteConfig } from '@/config/Meta';
+import seo from '@/data/content/seo.json';
+
+// These objects are inlined into <script> tags, so no string may contain "<".
+function scriptSafe<T>(value: T): T {
+  if (typeof value === 'string') return value.replace(/</g, '') as T;
+  if (Array.isArray(value)) return value.map(scriptSafe) as T;
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, scriptSafe(v)])) as T;
+  }
+  return value;
+}
 
 export function generatePersonSchema() {
-  return {
+  const { person } = seo;
+  return scriptSafe({
     '@context': 'https://schema.org',
     '@type': 'Person',
-    name: 'Anas Khan',
-    alternateName: ['Anas', 'ANAS727189', '83Anas_is_me' , 'Anas_Khan83', 'coderX083', 'Anas_is_me'],
+    name: person.name,
+    alternateName: person.alternateName,
     url: siteConfig.url,
     image: `${siteConfig.url}/meta/hero.png`,
     email: siteConfig.author.email,
-    telephone: '+919794354555',
-    jobTitle: 'Software Engineer',
-    description: 'Anas Khan is a Software Engineer and Full Stack Developer, specializing in React, Node.js, Solidity, Go, Next.js, Python and Web3 technologies. 3x Hackathon Winner, ICPC 2025 Regionalist and Open Source Contributor.',
+    telephone: siteConfig.author.phone,
+    jobTitle: person.jobTitle,
+    description: person.description,
     alumniOf: {
       '@type': 'CollegeOrUniversity',
-      name: 'Indian Institute of Information Technology, Dharwad',
+      name: person.school.name,
       address: {
         '@type': 'PostalAddress',
-        addressLocality: 'Dharwad',
-        addressRegion: 'Karnataka',
-        addressCountry: 'IN',
+        addressLocality: person.school.locality,
+        addressRegion: person.school.region,
+        addressCountry: person.school.country,
       },
     },
     sameAs: [
       `https://twitter.com/${siteConfig.author.twitter.replace('@', '')}`,
       `https://github.com/${siteConfig.author.github}`,
-      `https://linkedin.com/in/${siteConfig.author.linkedin}`,
-      'https://leetcode.com/u/Anas_Khan83/',
-      'https://codeforces.com/profile/coderX083',
+      `https://www.linkedin.com/in/${siteConfig.author.linkedin}/`,
+      `https://leetcode.com/u/${siteConfig.author.leetcode}/`,
+      `https://codeforces.com/profile/${siteConfig.author.codeforces}`,
     ],
-    knowsAbout: [
-      'Software Engineer',
-      'Full-Stack Development',
-      'UI/UX Design',
-      'JavaScript',
-      'TypeScript',
-      'React.js',
-      'Next.js',
-      'Node.js',
-      'Express.js',
-      'Go',
-      'C++',
-      'Python',
-      'Rust',
-      'Solidity',
-      'Java',
-      'SQL',
-      'HTML/CSS',
-      'Tailwind CSS',
-      'Docker',
-      'Kubernetes',
-      'AWS',
-      'PostgreSQL',
-      'MongoDB',
-      'Git',
-      'WebSockets',
-      'WebRTC',
-      'LLVM',
-      'Compiler Design',
-      'Solana Blockchain',
-      'Ethereum',
-      'Anchor Framework',
-      'Web3',
-      'Smart Contracts',
-      'Flask',
-      'Figma',
-      'JWT Authentication',
-      'Nginx',
-      'Competitive Programming',
-      'Algorithm Design',
-      'Data Structures',
-    ],
-    award: [
-      'Winner - Devhack 5.0 (IIT Dharwad)',
-      'Winner - Hack to Crack 2.0 (ViMEET)',
-      'Finalist - Techxcelerate (BITS Pilani)',
-      'Codeforces Expert (Rating 1614)',
-      'ICPC Asia West Kanpur Regionals - Rank 93',
-    ],
-  };
+    knowsAbout: person.knowsAbout,
+    award: person.award,
+  });
 }
 
 export function generateWebSiteSchema() {
-  return {
+  return scriptSafe({
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: siteConfig.title,
@@ -93,7 +58,7 @@ export function generateWebSiteSchema() {
       name: siteConfig.author.name,
     },
     inLanguage: 'en-US',
-  };
+  });
 }
 
 export function generateBlogPostingSchema(blog: {
@@ -104,7 +69,7 @@ export function generateBlogPostingSchema(blog: {
   author?: string;
   tags?: string[];
 }) {
-  return {
+  return scriptSafe({
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: blog.title,
@@ -127,11 +92,11 @@ export function generateBlogPostingSchema(blog: {
       '@id': `${siteConfig.url}/blogs/${blog.slug}`,
     },
     keywords: blog.tags?.join(', '),
-  };
+  });
 }
 
 export function generateBreadcrumbSchema(items: { name: string; url: string }[]) {
-  return {
+  return scriptSafe({
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: items.map((item, index) => ({
@@ -140,5 +105,5 @@ export function generateBreadcrumbSchema(items: { name: string; url: string }[])
       name: item.name,
       item: item.url,
     })),
-  };
+  });
 }
