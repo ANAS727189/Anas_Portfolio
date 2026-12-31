@@ -64,6 +64,32 @@ export function buildTargets(projects) {
 }
 
 /**
+ * fetch() that follows redirects the way a browser does, keeping cookies per host.
+ * Sign-in middleware often redirects a visitor without cookies forever.
+ * Returns the last 3xx response if the redirects never settle.
+ */
+async function visit(url, init) {
+  /** @type {Map<string, Map<string, string>>} */
+  const jar = new Map();
+  let next = new URL(url);
+  for (let hop = 0; ; hop++) {
+    const cookies = jar.get(next.host) ?? new Map();
+    const headers = { ...init.headers, ...(cookies.size ? { Cookie: [...cookies].map((c) => c.join("=")).join("; ") } : {}) };
+    const res = await fetch(next, { ...init, headers, redirect: "manual" });
+    const location = res.headers.get("location");
+    if (res.status < 300 || res.status >= 400 || !location || hop === 10) return res;
+    for (const line of res.headers.getSetCookie()) {
+      const [pair] = line.split(";");
+      const at = pair.indexOf("=");
+      if (at > 0) cookies.set(pair.slice(0, at).trim(), pair.slice(at + 1).trim());
+    }
+    jar.set(next.host, cookies);
+    await res.body?.cancel().catch(() => {});
+    next = new URL(location, next);
+  }
+}
+
+/**
  * @typedef {{code: 0 | 1 | 2, ms: number | null, http: number | null, reason: string | null, dead: boolean}} CheckResult
  */
 
@@ -75,8 +101,7 @@ export function buildTargets(projects) {
 export async function checkUrl(url, timeoutMs) {
   const started = Date.now();
   try {
-    const res = await fetch(url, {
-      redirect: "follow",
+    const res = await visit(url, {
       cache: "no-store",
       headers: { "User-Agent": "portfolio-status-check", Accept: "text/html,*/*" },
       signal: AbortSignal.timeout(timeoutMs),
@@ -88,6 +113,10 @@ export async function checkUrl(url, timeoutMs) {
       return ms > SLOW_MS
         ? { code: DEGRADED, ms, http, reason: "Slow to respond", dead: false }
         : { code: UP, ms, http, reason: null, dead: false };
+    }
+    // The server is answering, it just will not let an automated visitor through.
+    if (http >= 300 && http < 400) {
+      return { code: DEGRADED, ms, http, reason: "Keeps redirecting the check", dead: false };
     }
     // The host answered but turned an automated request away.
     if (http === 401 || http === 403 || http === 429) {
@@ -101,7 +130,8 @@ export async function checkUrl(url, timeoutMs) {
       return { code: DOWN, ms: null, http: null, reason: `No response in ${timeoutMs / 1000}s`, dead: false };
     }
     const dead = err?.cause?.code === "ENOTFOUND";
-    return { code: DOWN, ms: null, http: null, reason: dead ? "Domain does not resolve" : "Connection failed", dead };
+    const detail = err?.cause?.code ? ` (${err.cause.code})` : "";
+    return { code: DOWN, ms: null, http: null, reason: dead ? "Domain does not resolve" : `Connection failed${detail}`, dead };
   }
 }
 
