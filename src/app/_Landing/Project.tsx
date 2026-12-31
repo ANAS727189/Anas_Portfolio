@@ -6,7 +6,6 @@ import Image from 'next/image'
 import { Code2, Crown, Github, Globe, Medal, Trophy } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import TryLive from '@/components/lab/TryLive'
 import { getProjectKey, useProjectsCatalog } from '@/lib/useProjectsCatalog'
 import {
   SiReact,
@@ -251,7 +250,6 @@ const Project = () => {
                           <Github size={18} aria-hidden="true" />
                         </a>
                       )}
-                      <TryLive path={project.labPath} title={project.title} className="ml-auto" />
                     </div>
                   </div>
 
@@ -279,6 +277,7 @@ const Project = () => {
                       src={project.image}
                       alt={project.title}
                       fill
+                      sizes="(min-width: 1280px) 640px, (min-width: 640px) 50vw, 100vw"
                       className="object-cover"
                     />
                   </div>
@@ -334,7 +333,6 @@ const Project = () => {
                         </span>
                       ))}
                     </div>
-                    <TryLive path={project.labPath} title={project.title} className="mt-4" />
                   </div>
                 </div>
               </div>

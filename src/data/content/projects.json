@@ -1,7 +1,7 @@
 [
   {
     "title": "ManTRIX",
-    "image": "/mantrix-card.png",
+    "image": "/mantrix-card.webp",
     "description": "A manhwa tracking web app with real users, built to track, rate and shelve what you read.",
     "features": [
       "Track, rate and shelve manhwa",
@@ -22,7 +22,7 @@
   },
   {
     "title": "Lattice",
-    "image": "/lattice-project/landing-page.png",
+    "image": "/lattice-project/landing-page.webp",
     "description": "A real-time collaborative document platform with Go microservices, Yjs CRDT synchronization, Redis Pub/Sub fan-out, and PostgreSQL persistence.",
     "features": [
       "WebSocket-based collaborative editing with conflict-free CRDT state",
@@ -41,12 +41,11 @@
     ],
     "liveLink": "https://lattice-doc.vercel.app",
     "githubLink": "https://github.com/ANAS727189/Lattice",
-    "labPath": "/lab/crdt",
     "weeklyRank": 2
   },
   {
     "title": "Message Broker System",
-    "image": "/message-broker/Screenshot%20at%202026-05-12%2002-52-20.png",
+    "image": "/message-broker/screenshot.webp",
     "description": "A Kafka-inspired message broker in Go with durable segment-based log storage, TCP binary protocol, consumer-group offsets, and startup recovery.",
     "features": [
       "Durable file-backed messaging with .log/.idx segment architecture",
@@ -62,12 +61,11 @@
       "Concurrency"
     ],
     "githubLink": "https://github.com/ANAS727189/Message-Broker-System",
-    "labPath": "/lab/broker",
     "weeklyRank": 3
   },
   {
     "title": "QueueCTL",
-    "image": "/queuectl-card.png",
+    "image": "/queuectl-card.webp",
     "description": "A persistent background job queue for the terminal, written in Go with an embedded SQLite store and no external broker.",
     "features": [
       "Retries with exponential backoff and a dead-letter queue",
@@ -86,7 +84,7 @@
   },
   {
     "title": "DevSecOps Pipeline",
-    "image": "/dev-pipeline/1.png",
+    "image": "/dev-pipeline/1.webp",
     "description": "An end-to-end DevSecOps CI/CD implementation combining Jenkins, Terraform, Ansible, Trivy security gates, and Prometheus/Grafana monitoring on AWS.",
     "features": [
       "Jenkins-driven CI/CD pipeline with automated build, scan, and deploy stages",
@@ -146,7 +144,7 @@
   },
   {
     "title": "SolThrone",
-    "image": "/solthrone.png",
+    "image": "/solthrone.webp",
     "description": "A Solana-based King-of-the-Hill game where players outbid each other to hold the throne and win the jackpot.",
     "features": [
       "On-chain gameplay with anti-snipe timer extensions",
@@ -188,7 +186,7 @@
   },
   {
     "title": "BountyStack",
-    "image": "/bounty-stack.png",
+    "image": "/bounty-stack.webp",
     "description": "A Web3-native Q&A platform on Solana where users attach bounties to questions and experts compete to earn rewards through trustless escrow.",
     "features": [
       "Trustless escrow for SOL bounties using Solana Program Derived Addresses",
@@ -210,7 +208,7 @@
   },
   {
     "title": "Heisenberg Protocol",
-    "image": "/heisenberg.png",
+    "image": "/heisenberg.webp",
     "description": "An autonomous cyber-resilience and self-healing platform that injects chaos, detects vulnerabilities, and opens fix pull requests with orchestration workflows.",
     "features": [
       "Automated chaos testing with k6 in isolated Docker environments",
@@ -249,7 +247,7 @@
   },
   {
     "title": "TreasureHunt",
-    "image": "/treasure-hunt.png",
+    "image": "/treasure-hunt.webp",
     "description": "A gamified hiring challenge website designed as a puzzle-based talent hunt with one winning path and multiple decoy routes.",
     "features": [
       "Puzzle-driven progression with multiple fail states and one winning route",
@@ -268,7 +266,7 @@
   },
   {
     "title": "Z-Arena",
-    "image": "/z-arena.png",
+    "image": "/z-arena.webp",
     "description": "A full-stack competitive programming platform supporting Z-- and popular languages, with battles, streaks, and leaderboard-driven gameplay.",
     "features": [
       "Custom Z-- compiler integration with Judge0 multi-language execution",
@@ -288,7 +286,7 @@
   },
   {
     "title": "Z-Studio",
-    "image": "/z-studio.png",
+    "image": "/z-studio.webp",
     "description": "A full-featured development environment for the custom Z-- programming language, integrating a web-based code editor, a custom-built compiler backend, and server APIs for multi-language support.",
     "features": [
       "Custom Z-- language with minimal, expressive syntax and first-class functions",
@@ -309,8 +307,7 @@
       "JavaScript"
     ],
     "liveLink": "https://z-studio.vercel.app/",
-    "githubLink": "https://github.com/ANAS727189/Z-Studio",
-    "labPath": "/lab/zlang"
+    "githubLink": "https://github.com/ANAS727189/Z-Studio"
   },
   {
     "title": "Smart File Organizer",
@@ -368,7 +365,7 @@
   },
   {
     "title": "Tokenova",
-    "image": "/tokenova.png",
+    "image": "/tokenova.webp",
     "description": "A blockchain-powered event ticketing platform leveraging AI and NFT technology to enable secure, transparent, and decentralized event management.",
     "features": [
       "Blockchain-based NFT ticket creation, sale, and verification",
@@ -390,7 +387,7 @@
   },
   {
     "title": "Hungrr",
-    "image": "/hungrr.png",
+    "image": "/hungrr.webp",
     "description": "A modern full-stack food delivery platform with restaurant discovery, real-time order tracking, Stripe payments, and a custom campus canteen module.",
     "features": [
       "Smart restaurant discovery with advanced filtering",
@@ -417,7 +414,7 @@
   },
   {
     "title": "AutoML-MLOps",
-    "image": "/auto-ml-cropped.png",
+    "image": "/auto-ml-cropped.webp",
     "description": "A comprehensive platform that simplifies the machine learning workflow by automating model development, training, and deployment. With features like real-time dashboards, interactive data visualization, and automated target selection.",
     "features": [
       "Automated end-to-end ML pipeline with intuitive drag-and-drop interface for dataset upload and model configuration",
@@ -438,7 +435,7 @@
   },
   {
     "title": "AttendEase",
-    "image": "/attend-ease.png",
+    "image": "/attend-ease.webp",
     "description": "A centralized platform designed for efficient student record management, attendance tracking, and personalized course recommendations based on student grade.",
     "features": [
       "Upload and manage courses by grade with YouTube-like video interface",
@@ -481,7 +478,7 @@
   },
   {
     "title": "MediaHub",
-    "image": "/media-hub.png",
+    "image": "/media-hub.webp",
     "description": "A robust platform designed for video streaming, media editing, and user management, combining seamless streaming capabilities with powerful editing tools.",
     "features": [
       "Advanced video streaming with upload and management capabilities",
@@ -503,7 +500,7 @@
   },
   {
     "title": "ProspectIQ",
-    "image": "/prospect-iq-cropped.png",
+    "image": "/prospect-iq-cropped.webp",
     "description": "A cutting-edge tool for B2B sales and marketing teams, combining web scraping, AI-powered data enrichment, and real-time analytics to streamline the lead generation process and provide actionable insights.",
     "features": [
       "Automated lead generation system powered by Crunchbase API with continuous data scraping and enrichment.",
@@ -524,7 +521,7 @@
   },
   {
     "title": "BuzzChat",
-    "image": "/buzz-chat-cropped.png",
+    "image": "/buzz-chat-cropped.webp",
     "description": "🐝 BuzzChat is a real-time messaging app with React, Node.js, Socket.io. Secure auth, customizable themes, instant messaging. Full-stack modern chat solution !",
     "features": [
       "Real-time messaging system powered by Socket.io enabling instant communication and live status updates",

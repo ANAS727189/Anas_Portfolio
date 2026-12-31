@@ -13,10 +13,10 @@ export const GET = adminRoute(async (_request, config) => {
         const slug = name.slice(0, -4);
         try {
           const stored = await store.read(`${BLOG_DIR}/${name}`);
-          const { title, date, isPublished } = parseBlog(stored!.content);
-          return { slug, title, date, isPublished };
+          const { title, date, isPublished, tags } = parseBlog(stored!.content);
+          return { slug, title, date, isPublished, tags };
         } catch {
-          return { slug, title: `${slug} (could not be read)`, date: '', isPublished: false };
+          return { slug, title: `${slug} (could not be read)`, date: '', isPublished: false, tags: [] };
         }
       })
   );

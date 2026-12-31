@@ -5,7 +5,7 @@ import Script from "next/script";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import SiteCat from "@/components/cat/SiteCat";
+import SitePet from "@/components/cat/SitePet";
 import Terminal from "@/components/terminal/Terminal";
 import { Toaster } from "@/components/ui/sonner";
 import { generatePersonSchema, generateWebSiteSchema } from "@/lib/structured-data";
@@ -44,6 +44,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Before first paint, so a saved dark theme never flashes light. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}`,
+          }}
+        />
         <link rel="author" href="/humans.txt" />
         <meta name="author" content="Anas Khan" />
         <meta name="copyright" content="Anas Khan" />
@@ -68,7 +74,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* scroll-mt keeps anchored sections clear of the sticky navbar */}
         <main className="max-w-5xl mx-auto p-4 [&_section]:scroll-mt-20">{children}</main>
         <Footer />
-        <SiteCat />
+        <SitePet />
         <Terminal />
         <Analytics />
         <Toaster />

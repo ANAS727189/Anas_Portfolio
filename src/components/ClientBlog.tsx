@@ -24,6 +24,7 @@ export default function ClientBlog({ blogs }: ClientBlogProps) {
                       src={blog.image}
                       alt={blog.title}
                       fill
+                      sizes="(min-width: 1280px) 640px, (min-width: 640px) 50vw, 100vw"
                       className="object-cover"
                     />
                   </div>

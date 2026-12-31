@@ -9,7 +9,6 @@ export type StringFormat =
   | 'url' // http(s) only
   | 'link' // http(s), mailto:, tel: or a path on this site
   | 'image'
-  | 'labPath' // a demo page on this site, under /lab/
   | 'email'
   | 'color'
   | 'date';
@@ -70,7 +69,6 @@ export const contentSchemas = {
       technologies: strings('Technologies', { max: 60 }),
       liveLink: url('Live link', { optional: true }),
       githubLink: url('GitHub link', { optional: true }),
-      labPath: text('Lab demo path', { optional: true, format: 'labPath', help: 'e.g. /lab/broker' }),
       weeklyRank: { kind: 'int', label: 'Podium rank', min: 1, max: 3, optional: true, hidden: true },
       weeklyTrend: text('Trend', { optional: true, hidden: true, options: ['up', 'down', 'steady', 'new'] }),
       weeklyDelta: { kind: 'int', label: 'Trend delta', min: -1000, max: 1000, optional: true, hidden: true },
@@ -246,9 +244,6 @@ function checkFormat(value: string, format: StringFormat, path: string) {
       if (!isAllowedImageSrc(value)) {
         fail(path, `must be a path starting with "/" (no "?") or an https URL on ${allowedImageHosts.join(', ')}`);
       }
-      break;
-    case 'labPath':
-      if (!/^\/lab\/[a-z0-9-]+$/.test(value)) fail(path, 'must look like /lab/name');
       break;
     case 'email':
       if (!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(value)) fail(path, 'must be an email address');

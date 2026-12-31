@@ -1,8 +1,7 @@
 import 'server-only';
 import matter from 'gray-matter';
 import { serialize } from 'next-mdx-remote/serialize';
-import rehypeSlug from 'rehype-slug';
-import remarkToc from 'remark-toc';
+import { blogMdxOptions } from '@/lib/blogs';
 import { blogSchema, validate, ValidationError } from './schema';
 
 export interface BlogDraft {
@@ -80,10 +79,11 @@ function checkMdx() {
   };
 }
 
-/** Compiles (never runs) the post with the same plugins the blog page uses. */
-export async function checkBlogBody(body: string) {
+/** Compiles (never runs) the post with the same plugins the blog page uses, after the safety check. */
+export async function compileBlogBody(body: string) {
+  const { remarkPlugins, rehypePlugins } = blogMdxOptions;
   try {
-    await serialize(body, { mdxOptions: { remarkPlugins: [checkMdx, remarkToc], rehypePlugins: [rehypeSlug] } });
+    return await serialize(body, { mdxOptions: { remarkPlugins: [checkMdx, ...remarkPlugins], rehypePlugins } });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     const ours = message.match(/Body(?: line \d+)?: [^\n]+/);
@@ -97,7 +97,7 @@ export async function validateBlog(value: unknown): Promise<BlogDraft> {
     throw new ValidationError('Title, description, author and tags cannot contain "<".');
   }
   if (new Set(post.tags).size !== post.tags.length) throw new ValidationError('Tags must be unique.');
-  await checkBlogBody(post.body);
+  await compileBlogBody(post.body);
   return post;
 }
 

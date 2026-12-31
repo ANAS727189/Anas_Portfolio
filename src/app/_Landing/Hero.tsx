@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,14 +11,10 @@ import {
 import { Album, MessagesSquare, Trophy, Sparkles } from "lucide-react";
 import { socialLinks, techBadges } from "@/config/Hero";
 import site from "@/data/content/site";
-import AdminDoor from "@/components/cat/AdminDoor";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import Constellation from "@/components/Constellation";
 
 // ─── Hero ────────────────────────────────────────────────────────────────────
-// Avatar clicks needed to reach the admin sign-in.
-const DOOR_CLICKS = 10;
 const HIGHLIGHTS = {
   trophy: {
     icon: Trophy,
@@ -31,13 +27,7 @@ const HIGHLIGHTS = {
 };
 
 const Hero = () => {
-  const router = useRouter();
-  const [clicks, setClicks] = useState(0);
   const { hero } = site;
-
-  useEffect(() => {
-    if (clicks >= DOOR_CLICKS) router.push("/admin");
-  }, [clicks, router]);
 
   return (
     <section className="relative flex w-full flex-col items-center text-center mt-1 space-y-6 pb-20 overflow-hidden">
@@ -46,23 +36,13 @@ const Hero = () => {
 
       {/* ── Avatar ── */}
       <div className="relative z-10">
-        <button
-          type="button"
-          onClick={() => setClicks((n) => n + 1)}
-          className="block rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-          aria-label="Profile image"
-        >
-          <Image
-            src={hero.avatar}
-            alt={hero.name}
-            width={110}
-            height={110}
-            className="size-32 rounded-full dark:bg-yellow-300 bg-blue-300 border-4"
-          />
-        </button>
-        <div className="absolute bottom-0 left-full ml-2">
-          <AdminDoor clicks={clicks} required={DOOR_CLICKS} />
-        </div>
+        <Image
+          src={hero.avatar}
+          alt={hero.name}
+          width={110}
+          height={110}
+          className="size-32 rounded-full dark:bg-yellow-300 bg-blue-300 border-4"
+        />
       </div>
 
       {/* ── Headline ── */}
@@ -108,7 +88,7 @@ const Hero = () => {
       </div>
 
       {/* ── Buttons ── */}
-      <div className="flex gap-5 relative z-10">
+      <div className="flex flex-wrap justify-center gap-3 sm:gap-5 relative z-10">
         <a
           href={hero.resumeUrl}
           target="_blank"

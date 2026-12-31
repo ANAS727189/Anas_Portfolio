@@ -52,6 +52,8 @@ export default function ClientBlogPost({ blog }: ClientBlogPostProps) {
               src={blog.image}
               alt={blog.title}
               fill
+              sizes="(min-width: 896px) 864px, 100vw"
+              priority
               className="object-cover rounded-lg"
             />
           </div>
@@ -71,7 +73,7 @@ export default function ClientBlogPost({ blog }: ClientBlogPostProps) {
         </div>
         <div className="h-px bg-gray-200 dark:bg-gray-800 mb-8"></div>
       </div>
-      <article className="prose prose-lg dark:prose-invert max-w-none prose-headings:text-gray-900 dark:prose-headings:text-white prose-p:text-gray-700 dark:prose-p:text-gray-300 prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-strong:text-gray-900 dark:prose-strong:text-white prose-code:text-pink-600 dark:prose-code:text-pink-400 prose-pre:bg-gray-100 dark:prose-pre:bg-gray-800">
+      <article className="prose prose-lg dark:prose-invert max-w-none prose-headings:text-gray-900 dark:prose-headings:text-white prose-p:text-gray-700 dark:prose-p:text-gray-300 prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-strong:text-gray-900 dark:prose-strong:text-white prose-code:text-pink-600 dark:prose-code:text-pink-400 prose-pre:bg-gray-100 dark:prose-pre:bg-gray-800 [&_.task-list-item]:list-none [&_.task-list-item]:pl-0">
         {blog.content}
       </article>
     </>

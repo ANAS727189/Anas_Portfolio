@@ -85,92 +85,46 @@
   }
 }
 
-/* ── Site cat ─────────────────────────────────────────────── */
-@keyframes neko-bob {
-  0%, 100% { transform: translateY(0px); }
-  50%       { transform: translateY(-5px); }
-}
-@keyframes neko-leg-a {
-  0%   { transform: rotate(-34deg); }
-  50%  { transform: rotate( 34deg); }
-  100% { transform: rotate(-34deg); }
-}
-@keyframes neko-leg-b {
-  0%   { transform: rotate( 34deg); }
-  50%  { transform: rotate(-34deg); }
-  100% { transform: rotate( 34deg); }
-}
-@keyframes neko-paw-a {
-  0%   { transform: rotate(-18deg); }
-  50%  { transform: rotate( 18deg); }
-  100% { transform: rotate(-18deg); }
-}
-@keyframes neko-paw-b {
-  0%   { transform: rotate( 18deg); }
-  50%  { transform: rotate(-18deg); }
-  100% { transform: rotate( 18deg); }
-}
-@keyframes neko-tail-walk {
-  0%, 100% { transform: rotate(-20deg); }
-  50%       { transform: rotate( 24deg); }
-}
-@keyframes neko-tail-sit {
-  0%, 100% { transform: rotate(-10deg); }
-  50%       { transform: rotate( 40deg); }
-}
-@keyframes neko-blink {
-  0%, 85%, 100% { transform: scaleY(1);    }
-  92%            { transform: scaleY(0.05); }
-}
-@keyframes neko-ear {
-  0%, 78%, 100% { transform: rotate(0deg);  }
-  83%            { transform: rotate(-9deg); }
-  91%            { transform: rotate( 5deg); }
-}
-@keyframes neko-sit-bob {
-  0%, 100% { transform: translateY(0px); }
-  50%       { transform: translateY(-2px); }
-}
+/* ── The site cat (components/cat) ────────────────────────── */
+.pet-art { --cat-fur: #33333d; --cat-shade: #23232b; --cat-chest: #55555f; --cat-ink: #f4f4f5; }
+.dark .pet-art { --cat-fur: #e9e4da; --cat-shade: #cfc8ba; --cat-chest: #fbf8f2; --cat-ink: #2a2a30; }
 
-.nk-walk .nk-bob  { animation: neko-bob   0.22s ease-in-out infinite; }
-.nk-walk .nk-la   { transform-origin: 0 0; animation: neko-leg-a 0.22s linear infinite; }
-.nk-walk .nk-lb   { transform-origin: 0 0; animation: neko-leg-b 0.22s linear infinite; }
-.nk-walk .nk-pa   { transform-origin: 0 0; animation: neko-paw-a 0.22s linear infinite; }
-.nk-walk .nk-pb   { transform-origin: 0 0; animation: neko-paw-b 0.22s linear infinite; }
-.nk-walk .nk-tail { transform-origin: 0 0; animation: neko-tail-walk 0.42s ease-in-out infinite; }
+@keyframes pet-breathe { 50% { transform: scale(1.02, 1.035); } }
+@keyframes pet-tail { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(12deg); } }
+@keyframes pet-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
+@keyframes pet-ear { 0%, 86%, 100% { transform: rotate(0); } 90% { transform: rotate(-9deg); } }
+@keyframes pet-step { 50% { transform: translateY(-4px); } }
+@keyframes pet-hop { 40% { transform: translateY(-7px) scale(1.04, 0.97); } }
+@keyframes pet-zzz { 0% { opacity: 0; transform: translate(0, 4px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(8px, -20px); } }
+@keyframes pet-heart { from { opacity: 1; transform: translateY(8px); } to { opacity: 0; transform: translateY(-22px); } }
+@keyframes pet-arrive { from { transform: translateX(-45vw); } }
 
-.nk-sit .nk-bob   { animation: neko-sit-bob 2s ease-in-out infinite; }
-.nk-sit .nk-la    { transform: rotate(10deg);  transform-origin: 0 0; animation: none; }
-.nk-sit .nk-lb    { transform: rotate(-10deg); transform-origin: 0 0; animation: none; }
-.nk-sit .nk-pa    { transform: rotate(5deg);   transform-origin: 0 0; animation: none; }
-.nk-sit .nk-pb    { transform: rotate(-5deg);  transform-origin: 0 0; animation: none; }
-.nk-sit .nk-tail  { transform-origin: 0 0; animation: neko-tail-sit 1.2s ease-in-out infinite; }
-
-.nk-el { transform-box: fill-box; transform-origin: center; animation: neko-blink 3.8s ease-in-out infinite; }
-.nk-er { transform-box: fill-box; transform-origin: center; animation: neko-blink 3.8s ease-in-out infinite 0.18s; }
-.nk-ear{ transform-box: fill-box; transform-origin: bottom center; animation: neko-ear 4.2s ease-in-out infinite; }
+.pet-breathe { transform-box: fill-box; transform-origin: bottom center; animation: pet-breathe 3.4s ease-in-out infinite; }
+.pet-tail { transform-box: fill-box; transform-origin: bottom left; animation: pet-tail 2.6s ease-in-out infinite; }
+.pet-eyes { transform-box: fill-box; transform-origin: center; animation: pet-blink 4.5s infinite; }
+.pet-pupil { transform: translate(var(--look-x, 0), var(--look-y, 0)); }
+.pet-ear { transform-box: fill-box; transform-origin: bottom center; animation: pet-ear 5s ease-in-out infinite; }
+.pet-head { transform-origin: 50px 45px; transition: transform 0.35s ease; }
+.pet-walk .pet-leg-a { animation: pet-step 0.4s ease-in-out infinite; }
+.pet-walk .pet-leg-b { animation: pet-step 0.4s 0.2s ease-in-out infinite; }
+.pet-hop { animation: pet-hop 0.35s ease-out; }
+.pet-zzz { opacity: 0; animation: pet-zzz 3s ease-out infinite; }
+.pet-heart { animation: pet-heart 1s ease-out forwards; }
+.pet-arrive { animation: pet-arrive 2.4s linear both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .nk-bob, .nk-la, .nk-lb, .nk-pa, .nk-pb, .nk-tail, .nk-el, .nk-er, .nk-ear {
-    animation: none !important;
-  }
+  .pet-art *, .pet-hop, .pet-arrive { animation: none !important; transition: none !important; }
+  .pet-zzz { animation: none; opacity: 0.8; }
+  .pet-heart { display: none; }
 }
 
-@keyframes neko-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025, 1.05); } }
-@keyframes neko-zzz {
-  0% { opacity: 0; transform: translate(0, 4px); }
-  30% { opacity: 1; }
-  100% { opacity: 0; transform: translate(-8px, -18px); }
+/* Room to scroll the last links clear of the peeking cat. */
+@media (max-width: 1215px) {
+  body { padding-bottom: 1.75rem; }
 }
-@keyframes neko-arrive { from { left: -90px; } to { left: calc(50% - 40px); } }
-@keyframes neko-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-6px); } }
 
-.nk-breathe { transform-box: fill-box; transform-origin: bottom center; animation: neko-breathe 3.2s ease-in-out infinite; }
-.nk-zzz { opacity: 0; animation: neko-zzz 3s ease-out infinite; }
-.nk-arrive { animation: neko-arrive 2.4s linear both; }
-.nk-hop { animation: neko-hop 0.3s ease-out; }
-
-@media (prefers-reduced-motion: reduce) {
-  .nk-breathe, .nk-hop, .nk-arrive { animation: none; }
-  .nk-zzz { animation: none; opacity: 0.8; }
-}
+/* ── Theme paw print (lib/theme.ts) ───────────────────────── */
+html[data-theme-vt]::view-transition { pointer-events: none; }
+html[data-theme-vt]::view-transition-old(root),
+html[data-theme-vt]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html[data-theme-vt]::view-transition-new(root) { clip-path: circle(0); }

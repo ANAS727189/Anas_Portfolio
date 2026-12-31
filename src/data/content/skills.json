@@ -24,7 +24,9 @@
       "FastAPI",
       "Anchor (Solana)",
       "Flask",
-      "Tailwind CSS"
+      "Tailwind CSS",
+      "NestJS",
+      "GraphQL"
     ]
   },
   {
@@ -42,7 +44,10 @@
       "HuggingFace",
       "WebSockets",
       "WebRTC",
-      "LLVM"
+      "LLVM",
+      "Elasticsearch",
+      "Postman",
+      "GitLab"
     ]
   }
 ]

@@ -1,8 +1,31 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
-import { vscDarkPlus, vs } from "react-syntax-highlighter/dist/esm/styles/prism";
+import SyntaxHighlighter from "react-syntax-highlighter/dist/esm/prism-light";
+import vs from "react-syntax-highlighter/dist/esm/styles/prism/vs";
+import vscDarkPlus from "react-syntax-highlighter/dist/esm/styles/prism/vsc-dark-plus";
+import bash from "react-syntax-highlighter/dist/esm/languages/prism/bash";
+import c from "react-syntax-highlighter/dist/esm/languages/prism/c";
+import cpp from "react-syntax-highlighter/dist/esm/languages/prism/cpp";
+import css from "react-syntax-highlighter/dist/esm/languages/prism/css";
+import go from "react-syntax-highlighter/dist/esm/languages/prism/go";
+import graphql from "react-syntax-highlighter/dist/esm/languages/prism/graphql";
+import java from "react-syntax-highlighter/dist/esm/languages/prism/java";
+import javascript from "react-syntax-highlighter/dist/esm/languages/prism/javascript";
+import json from "react-syntax-highlighter/dist/esm/languages/prism/json";
+import jsx from "react-syntax-highlighter/dist/esm/languages/prism/jsx";
+import markup from "react-syntax-highlighter/dist/esm/languages/prism/markup";
+import python from "react-syntax-highlighter/dist/esm/languages/prism/python";
+import rust from "react-syntax-highlighter/dist/esm/languages/prism/rust";
+import sql from "react-syntax-highlighter/dist/esm/languages/prism/sql";
+import tsx from "react-syntax-highlighter/dist/esm/languages/prism/tsx";
+import typescript from "react-syntax-highlighter/dist/esm/languages/prism/typescript";
+import yaml from "react-syntax-highlighter/dist/esm/languages/prism/yaml";
 import { ClipboardIcon } from "@heroicons/react/24/outline";
+
+// Only what posts and the admin toolbar offer; the full Prism build is several hundred KB.
+Object.entries({ bash, c, cpp, css, go, graphql, java, javascript, json, jsx, html: markup, python, rust, sql, tsx, typescript, yaml }).forEach(
+  ([name, grammar]) => SyntaxHighlighter.registerLanguage(name, grammar)
+);
 
 interface CodeBlockProps {
   language: string;
@@ -24,12 +47,8 @@ export default function CodeBlock({ language, children }: CodeBlockProps) {
   useEffect(() => {
     setMounted(true);
 
-    const checkTheme = () => {
-      const darkMode =
-        document.documentElement.classList.contains("dark") ||
-        window.matchMedia("(prefers-color-scheme: dark)").matches;
-      setIsDark(darkMode);
-    };
+    // The <html> class is the only source of truth; the OS setting can differ from it.
+    const checkTheme = () => setIsDark(document.documentElement.classList.contains("dark"));
 
     checkTheme();
     const observer = new MutationObserver(checkTheme);
@@ -38,13 +57,7 @@ export default function CodeBlock({ language, children }: CodeBlockProps) {
       attributeFilter: ["class"],
     });
 
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    mediaQuery.addEventListener("change", checkTheme);
-
-    return () => {
-      observer.disconnect();
-      mediaQuery.removeEventListener("change", checkTheme);
-    };
+    return () => observer.disconnect();
   }, []);
 
   const codeString = extractText(children).trim();
@@ -59,7 +72,7 @@ export default function CodeBlock({ language, children }: CodeBlockProps) {
   if (!mounted) {
     return (
       <div className="relative group my-6 rounded-lg shadow-md overflow-hidden bg-white dark:bg-black">
-        <div className="p-4 text-sm text-gray-500">Loading code...</div>
+        <pre className="not-prose m-0 overflow-x-auto p-4 text-sm text-gray-800 dark:text-gray-200">{codeString}</pre>
       </div>
     );
   }
@@ -112,6 +125,8 @@ export default function CodeBlock({ language, children }: CodeBlockProps) {
             {...props}
             style={{
               backgroundColor: "transparent",
+              // Without this the surrounding `prose` styles paint the text near-white.
+              color: isDark ? "#d4d4d4" : "#393a34",
               margin: 0,
               padding: 0,
               overflowX: "auto",

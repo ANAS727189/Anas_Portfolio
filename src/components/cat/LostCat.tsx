@@ -2,8 +2,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
-import ThemedCat from "./ThemedCat";
-import { meow } from "./meow";
+import PetCat from "./PetCat";
+import { useHostCat } from "./pet";
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
@@ -29,6 +29,7 @@ const readPath = () => {
 /** The 404 cat walks over to the address that broke and sits under it. */
 export default function LostCat() {
   usePathname(); // re-render on client navigation
+  useHostCat(); // the corner cat is this one, so it is not shown twice
   // Empty on the server: the prerendered 404 does not know the visitor's address.
   const path = useSyncExternalStore(subscribePath, readPath, () => "");
   const reduced = useSyncExternalStore(subscribeMotion, () => window.matchMedia(REDUCED).matches, () => false);
@@ -48,22 +49,10 @@ export default function LostCat() {
           {path || "…"}
         </p>
 
-        <div className="relative h-24 border-b border-gray-200 dark:border-gray-800">
+        <div className="relative flex h-32 items-end justify-center border-b border-gray-200 dark:border-gray-800">
           {path && (
-            <div
-              className="nk-arrive absolute bottom-0"
-              style={{ left: "calc(50% - 40px)" }}
-              onAnimationEnd={(e) => e.target === e.currentTarget && setWalked(true)}
-            >
-              <button
-                type="button"
-                onClick={meow}
-                aria-label="Pet the cat"
-                className="block rounded-full"
-                style={{ transform: arrived ? undefined : "scaleX(-1)" }}
-              >
-                <ThemedCat pose={arrived ? "sit" : "walk"} />
-              </button>
+            <div onAnimationEnd={(e) => e.target === e.currentTarget && setWalked(true)} className="pet-arrive">
+              <PetCat />
             </div>
           )}
         </div>

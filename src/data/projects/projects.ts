@@ -10,8 +10,6 @@ export interface ProjectData {
   technologies: string[]
   liveLink?: string
   githubLink?: string
-  /** In-browser demo, a path under /lab/. */
-  labPath?: string
   weeklyRank?: 1 | 2 | 3
   weeklyTrend?: 'up' | 'down' | 'steady' | 'new'
   weeklyDelta?: number

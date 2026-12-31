@@ -1,11 +1,9 @@
-import { getBlogBySlug, getAllBlogs } from '@/lib/blogs';
+import { blogMdxOptions, getBlogBySlug, getAllBlogs } from '@/lib/blogs';
 import { notFound } from 'next/navigation';
 import { MDXRemote } from 'next-mdx-remote/rsc';
 import ClientBlogPost from '@/components/ClientBlogPost';
 import Callout from '@/components/Callout';
 import CodeBlock from '@/components/CodeBlock';
-import rehypeSlug from 'rehype-slug';
-import remarkToc from 'remark-toc';
 import { generateBlogPostingSchema } from '@/lib/structured-data';
 import { siteConfig } from '@/config/Meta';
 import Script from 'next/script';
@@ -83,10 +81,7 @@ export default async function BlogPost({ params }: BlogPostProps) {
       CodeBlock,
     },
     options: {
-      mdxOptions: {
-        remarkPlugins: [remarkToc], 
-        rehypePlugins: [rehypeSlug],
-      },
+      mdxOptions: blogMdxOptions,
     },
   });
 

@@ -26,7 +26,7 @@ export function emptyValue(field: Field): unknown {
 }
 
 // A new upload is not served until the redeploy, so preview it from the chosen file.
-const previews = new Map<string, string>();
+export const previews = new Map<string, string>();
 
 export async function uploadImage(file: File): Promise<string> {
   if (file.size > 3 * 1024 * 1024) throw new Error('Images must be 3 MB or smaller.');

@@ -17,5 +17,5 @@ export default defineConfig([
     files: ["tailwind.config.ts"],
     rules: { "@typescript-eslint/no-require-imports": "off" },
   },
-  globalIgnores([".next/**", "out/**", "build/**", "public/**", "next-env.d.ts", "src/lib/zlang/**/*.js"]),
+  globalIgnores([".next/**", "out/**", "build/**", "public/**", "next-env.d.ts"]),
 ]);

@@ -3,6 +3,7 @@ import { Menu, Moon, Sun, SquareTerminal, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { toggleTheme } from "@/lib/theme";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const NAV_LINKS = [
@@ -63,12 +64,6 @@ const Navbar = () => {
     };
   }, [menuOpen]);
 
-  const handleToggle = () => {
-    const next = readTheme() === "dark" ? "light" : "dark";
-    localStorage.setItem("theme", next);
-    document.documentElement.classList.toggle("dark", next === "dark");
-  };
-
   // On the homepage, smooth scroll in place. Elsewhere, let <Link> go to "/#section".
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, sectionId: string) => {
     setOpenedOn(null);
@@ -81,8 +76,6 @@ const Navbar = () => {
     }
   };
 
-  const current = "aria-[current=page]:underline aria-[current=page]:decoration-wavy aria-[current=page]:underline-offset-4";
-
   const renderLinks = (className: string) => (
     <>
       {NAV_LINKS.map(({ id, label }) => (
@@ -90,22 +83,6 @@ const Navbar = () => {
           {label}
         </Link>
       ))}
-      <Link
-        href="/lab"
-        onClick={() => setOpenedOn(null)}
-        aria-current={pathname.startsWith("/lab") ? "page" : undefined}
-        className={`${className} ${current}`}
-      >
-        Lab
-      </Link>
-      <Link
-        href="/status"
-        onClick={() => setOpenedOn(null)}
-        aria-current={pathname === "/status" ? "page" : undefined}
-        className={`${className} ${current}`}
-      >
-        Status
-      </Link>
     </>
   );
 
@@ -147,16 +124,20 @@ const Navbar = () => {
           </button>
           <button
             type="button"
-            onClick={handleToggle}
+            onClick={(e) => toggleTheme(e.currentTarget)}
             disabled={!theme}
             aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-            className={iconButton}
+            className={`relative ${iconButton}`}
           >
-            {theme === "dark" ? (
-              <Sun className="h-5 w-5" aria-hidden="true" />
-            ) : (
-              <Moon className="h-5 w-5" aria-hidden="true" />
-            )}
+            {/* Both icons are always there and CSS picks one, so nothing flashes or shifts. */}
+            <Sun
+              className="absolute h-5 w-5 -rotate-90 scale-0 transition-transform duration-500 motion-reduce:transition-none dark:rotate-0 dark:scale-100"
+              aria-hidden="true"
+            />
+            <Moon
+              className="h-5 w-5 transition-transform duration-500 motion-reduce:transition-none dark:rotate-90 dark:scale-0"
+              aria-hidden="true"
+            />
           </button>
           <button
             ref={menuButtonRef}

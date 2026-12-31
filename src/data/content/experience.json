@@ -4,21 +4,31 @@
     "position": "Software Engineering Intern",
     "duration": "Aug 2026 - Dec 2026",
     "technologies": [
-      "Microservices",
-      "API Access Control",
-      "Elasticsearch"
+      "NestJS",
+      "GraphQL",
+      "React",
+      "Python",
+      "PostgreSQL",
+      "MongoDB",
+      "Elasticsearch",
+      "Postman",
+      "Git",
+      "GitLab"
     ],
     "description": [
-      "Worked on backend microservices and fixed production issues.",
-      "Worked on API access control for backend services.",
-      "Solely built the organisation's status page.",
-      "Investigated Elasticsearch index limits."
-    ]
+      "Developed backend microservices.",
+      "Debugged production issues and traced them to their root cause.",
+      "Strengthened API access control and authorization.",
+      "Investigated Elasticsearch index limits.",
+      "Solely built the organisation's status page."
+    ],
+    "logo": "/experience-logo/payoneer.svg",
+    "link": "https://www.payoneer.com"
   },
   {
     "companyName": "Galaxy.ai",
     "position": "Q.A Tester Intern",
-    "duration": "Jul 2025",
+    "duration": "Jul 2025 - Aug 2025",
     "type": "Remote",
     "logo": "/experience-logo/galaxyai.png",
     "link": "https://galaxy.ai/",

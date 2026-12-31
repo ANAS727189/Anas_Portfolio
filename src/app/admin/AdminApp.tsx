@@ -1,14 +1,18 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import type { ContentName } from '@/lib/admin/schema';
 import { api, errorText, SESSION_EXPIRED } from './api';
-import BlogSection from './BlogSection';
 import ContentSection from './ContentSection';
 import { UploadButton } from './FieldEditor';
 import LoginForm from './LoginForm';
+
+const loading = () => <p role="status" className="text-sm text-gray-500">Loading…</p>;
+const BlogSection = dynamic(() => import('./BlogSection'), { loading });
+const StatusSection = dynamic(() => import('./StatusSection'), { loading });
 
 const SECTIONS = [
   ['projects', 'Projects'],
@@ -20,6 +24,7 @@ const SECTIONS = [
   ['seo', 'SEO & meta'],
   ['blogs', 'Blog'],
   ['images', 'Images'],
+  ['status', 'Status'],
 ] as const;
 
 type Section = (typeof SECTIONS)[number][0];
@@ -71,7 +76,7 @@ export default function AdminApp({ initialSection, local }: { initialSection?: s
     };
     const click = (event: MouseEvent) => {
       const link = (event.target as Element).closest?.('a[href]');
-      if (link && link.getAttribute('target') !== '_blank' && !window.confirm(LEAVE)) {
+      if (link && link.getAttribute('target') !== '_blank' && !link.getAttribute('href')?.startsWith('#') && !window.confirm(LEAVE)) {
         event.preventDefault();
         event.stopPropagation();
       }
@@ -105,7 +110,7 @@ export default function AdminApp({ initialSection, local }: { initialSection?: s
   };
 
   return (
-    <div className="py-4">
+    <div className="admin-scope py-4">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="font-semibold text-blue-500 dark:text-blue-400">Admin</p>
@@ -146,6 +151,8 @@ export default function AdminApp({ initialSection, local }: { initialSection?: s
             <BlogSection onDirty={onDirty} />
           ) : section === 'images' ? (
             <Images />
+          ) : section === 'status' ? (
+            <StatusSection />
           ) : (
             <ContentSection key={section} name={section as ContentName} onDirty={onDirty} />
           )}

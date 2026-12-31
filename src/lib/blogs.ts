@@ -3,8 +3,17 @@ import path from "path";
 import matter from "gray-matter";
 import { format } from "date-fns";
 import { enUS } from "date-fns/locale";
+import rehypeSlug from "rehype-slug";
+import remarkGfm from "remark-gfm";
+import remarkToc from "remark-toc";
 
 import { Blog } from "@/types/blog";
+
+/** Shared by the public post page, the admin preview and the save-time check. */
+export const blogMdxOptions = {
+  remarkPlugins: [[remarkGfm, { singleTilde: false }] as [typeof remarkGfm, { singleTilde: boolean }], remarkToc],
+  rehypePlugins: [rehypeSlug],
+};
 
 const blogsDirectory = path.join(process.cwd(), "src/data/blogs");
 

@@ -1,5 +1,4 @@
 // Pure command interpreter: no DOM and no React, so every command is just input -> lines.
-import { LAB_DEMOS } from "@/components/lab/demos";
 import { about } from "@/config/About";
 import { heroConfig, socialLinks } from "@/config/Hero";
 import { siteConfig } from "@/config/Meta";
@@ -41,21 +40,20 @@ export interface Result {
   effect?: Effect;
 }
 
-const DIRS = ["projects", "experience", "skills", "blogs", "open-source", "lab"] as const;
+const DIRS = ["projects", "experience", "skills", "blogs", "open-source"] as const;
 type Dir = (typeof DIRS)[number];
 const FILES = ["about", "contact", "achievements"] as const;
 
 export const COMMANDS: [name: string, usage: string, note: string][] = [
   ["help", "help", "this list"],
-  ["ls", "ls [projects|experience|blogs|skills|lab]", "look around"],
+  ["ls", "ls [projects|experience|blogs|skills]", "look around"],
   ["cd", "cd <dir>", "move into a folder"],
   ["pwd", "pwd", "where am I"],
   ["cat", "cat <path>", "read something, e.g. cat projects/lattice"],
-  ["open", "open <thing>", "resume, github, lab, a project, a post (--code for source)"],
+  ["open", "open <thing>", "resume, github, a project, a post (--code for source)"],
   ["git", "git log [--oneline] | git branch", "career as commits, projects as branches"],
   ["whoami", "whoami", "the short version"],
   ["contact", "contact", "email, phone, socials"],
-  ["status", "status", "are the live demos up?"],
   ["theme", "theme [light|dark]", "flip the lights"],
   ["history", "history", "what you typed"],
   ["clear", "clear", "wipe the screen (ctrl+l)"],
@@ -107,8 +105,6 @@ function entries(dir: Dir, ctx: Context): { slug: string; note: string }[] {
       return skills.map(({ slug, item }) => ({ slug, note: `${item.items.length} items` }));
     case "open-source":
       return oss.map(({ slug, item }) => ({ slug, note: `${item.merged} merged · ${item.project}` }));
-    case "lab":
-      return LAB_DEMOS.map(({ slug, title }) => ({ slug, note: title }));
     case "blogs":
       return typeof ctx.blogs === "string" ? [] : ctx.blogs.map((b) => ({ slug: b.slug, note: b.title }));
   }
@@ -246,10 +242,6 @@ function show(node: Node, ctx: Context): Line[] {
       text(link("view pull requests", o.link)),
     ];
   }
-  if (dir === "lab") {
-    const demo = LAB_DEMOS.find((x) => x.slug === slug)!;
-    return [text(strong(demo.title)), text(demo.blurb), text(run(`open ${slug}`))];
-  }
   const post = typeof ctx.blogs === "string" ? undefined : ctx.blogs.find((b) => b.slug === slug);
   if (!post) return [blogNotice(ctx) ?? text(muted("Post not found."))];
   return [
@@ -318,9 +310,6 @@ function pages(): Record<string, string | undefined> {
     blogs: "/blogs",
     "open-source": "/open-source",
     contact: "/contact",
-    status: "/status",
-    lab: "/lab",
-    ...Object.fromEntries(LAB_DEMOS.map((demo) => [demo.slug, demo.href])),
     resume,
     github: social("github"),
     linkedin: social("linkedin"),
@@ -348,7 +337,6 @@ function open(args: string[], ctx: Context): Result {
       } else if (dir === "experience") href = jobs.find((x) => x.slug === slug)!.item.link;
       else if (dir === "open-source") href = oss.find((x) => x.slug === slug)!.item.link;
       else if (dir === "blogs") href = `/blogs/${slug}`;
-      else if (dir === "lab") href = `/lab/${slug}`;
     }
   }
   const safe = safeHref(href);
@@ -417,8 +405,6 @@ export function execute(input: string, ctx: Context): Result {
       };
     case "contact":
       return { lines: contactLines() };
-    case "status":
-      return { lines: [text("Live demo and project health: ", link("/status", "/status"))] };
     case "theme": {
       const wanted = args[0]?.toLowerCase();
       if (wanted && wanted !== "light" && wanted !== "dark") return fail("usage: theme [light|dark]");

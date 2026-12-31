@@ -4,7 +4,6 @@ import React from 'react'
 import Image from 'next/image'
 import { Code2, Github, Globe } from 'lucide-react'
 import BackButton from '@/components/BackButton'
-import TryLive from '@/components/lab/TryLive'
 import type { JSX } from 'react'
 import {
   SiReact,
@@ -176,7 +175,7 @@ const ProjectsPageClient = () => {
             <div className="bg-white dark:bg-black rounded-2xl overflow-hidden flex flex-col h-full shadow-md dark:shadow-none border border-transparent dark:border-gray-700">
               {project.image && (
                 <div className="relative w-full h-48">
-                  <Image src={project.image} alt={project.title} fill className="object-cover" />
+                  <Image src={project.image} alt={project.title} fill sizes="(min-width: 1280px) 640px, (min-width: 640px) 50vw, 100vw" className="object-cover" />
                 </div>
               )}
 
@@ -224,7 +223,6 @@ const ProjectsPageClient = () => {
                       </span>
                     ))}
                   </div>
-                  <TryLive path={project.labPath} title={project.title} className="mt-4" />
                 </div>
               </div>
             </div>
