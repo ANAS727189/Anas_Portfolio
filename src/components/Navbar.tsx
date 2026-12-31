@@ -1,8 +1,8 @@
 "use client";
 import { Menu, Moon, Sun, SquareTerminal, X } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import AvatarLogo from "@/components/AvatarLogo";
 import { toggleTheme } from "@/lib/theme";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
@@ -92,16 +92,7 @@ const Navbar = () => {
     <nav ref={navRef} aria-label="Main" className="sticky top-0 z-30 rounded-md py-4 backdrop-blur-sm">
       <div className="flex items-center justify-between px-6 max-w-5xl mx-auto">
         <div className="flex items-center gap-4">
-          {/* Avatar */}
-          <Link href="/" aria-label="Home">
-            <Image
-              src="/my-cartoon.png"
-              alt=""
-              width={48}
-              height={48}
-              className="h-12 w-12 rounded-md border border-gray-200 bg-blue-300 transition-all duration-300 ease-in-out hover:scale-90 dark:bg-yellow-300"
-            />
-          </Link>
+          <AvatarLogo />
 
           {/* Links */}
           <div className="hidden items-center gap-3 md:flex lg:gap-4">{renderLinks(LINK_CLASS)}</div>
