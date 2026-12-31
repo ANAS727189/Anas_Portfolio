@@ -1,17 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useSyncExternalStore } from "react";
-import PetCat from "./PetCat";
-import { useHostCat } from "./pet";
-
-const REDUCED = "(prefers-reduced-motion: reduce)";
-
-const subscribeMotion = (onChange: () => void) => {
-  const query = window.matchMedia(REDUCED);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-};
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 const subscribePath = (onChange: () => void) => {
   window.addEventListener("popstate", onChange);
@@ -26,15 +16,22 @@ const readPath = () => {
   }
 };
 
-/** The 404 cat walks over to the address that broke and sits under it. */
+/** The site cat jumps up to the ledge under the address that broke. */
 export default function LostCat() {
   usePathname(); // re-render on client navigation
-  useHostCat(); // the corner cat is this one, so it is not shown twice
   // Empty on the server: the prerendered 404 does not know the visitor's address.
   const path = useSyncExternalStore(subscribePath, readPath, () => "");
-  const reduced = useSyncExternalStore(subscribeMotion, () => window.matchMedia(REDUCED).matches, () => false);
-  const [walked, setWalked] = useState(false);
-  const arrived = reduced || walked;
+  const [arrived, setArrived] = useState(false);
+  // The cat says when it gets there; the timer covers a cat that is busy or calm.
+  useEffect(() => {
+    const done = () => setArrived(true);
+    const timer = setTimeout(done, 5000);
+    window.addEventListener("cat:arrived", done);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("cat:arrived", done);
+    };
+  }, []);
 
   const link = "underline-offset-4 hover:underline hover:decoration-wavy";
 
@@ -49,17 +46,13 @@ export default function LostCat() {
           {path || "…"}
         </p>
 
-        <div className="relative flex h-32 items-end justify-center border-b border-gray-200 dark:border-gray-800">
-          {path && (
-            <div onAnimationEnd={(e) => e.target === e.currentTarget && setWalked(true)} className="pet-arrive">
-              <PetCat />
-            </div>
-          )}
-        </div>
+        <div className="h-32 border-b border-gray-200 dark:border-gray-800" />
+        {/* Where the cat perches. */}
+        {path && <div data-cat-ledge aria-hidden="true" className="h-0 w-full" />}
       </div>
 
       <p className="mt-4 text-lg text-gray-500" aria-live="polite">
-        {arrived ? "Found it. That address doesn't go anywhere." : "Hang on, checking that address."}
+        {arrived ? "That address doesn't go anywhere." : "Hang on, checking that address."}
       </p>
 
       <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">

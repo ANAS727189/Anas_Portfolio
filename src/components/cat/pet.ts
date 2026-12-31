@@ -1,21 +1,12 @@
-// The one cat's small shared state: how often it was petted, and whether a page is hosting it.
-import { useEffect, useSyncExternalStore } from "react";
+// What the cat remembers: pets toward the admin door (this visit) and affection (kept).
 
 /** Pets needed to reach the admin sign-in. */
 export const DOOR_CLICKS = 10;
 const KEY = "cat-pets";
-
-const listeners = new Set<() => void>();
-const subscribe = (listener: () => void) => {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-};
-const notify = () => listeners.forEach((listener) => listener());
+const LOVE_KEY = "cat-affection";
 
 let count: number | null = null;
-let hosts = 0;
+let love: number | null = null;
 
 export function readPets() {
   if (count === null) {
@@ -35,21 +26,27 @@ export function writePets(next: number) {
   } catch {
     /* kept in memory */
   }
-  notify();
 }
 
-export const usePetCount = () => useSyncExternalStore(subscribe, readPets, () => 0);
+/** 0 to 100. Fades by about a heart a day when the cat is left alone. */
+export function readAffection() {
+  if (love === null) {
+    love = 20;
+    try {
+      const saved = JSON.parse(localStorage.getItem(LOVE_KEY) ?? "null");
+      if (saved) love = Math.max(0, saved.value - ((Date.now() - saved.at) / 86_400_000) * 20) || 0;
+    } catch {
+      /* start fresh */
+    }
+  }
+  return love;
+}
 
-/** True while a page shows the cat in its own layout, so the corner one stays away. */
-export const useIsHosted = () => useSyncExternalStore(subscribe, () => hosts > 0, () => false);
-
-export function useHostCat() {
-  useEffect(() => {
-    hosts += 1;
-    notify();
-    return () => {
-      hosts -= 1;
-      notify();
-    };
-  }, []);
+export function addAffection(amount: number) {
+  love = Math.min(100, readAffection() + amount);
+  try {
+    localStorage.setItem(LOVE_KEY, JSON.stringify({ value: love, at: Date.now() }));
+  } catch {
+    /* kept in memory */
+  }
 }

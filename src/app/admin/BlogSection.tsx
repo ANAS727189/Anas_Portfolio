@@ -1,13 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { FilePlus2, Search } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { ChevronRight, FilePlus2, FileText, Search } from 'lucide-react';
 import { api, errorText } from './api';
 import { Badge } from './BlogBadge';
 import BlogEditor, { autosaveKey, type Editing } from './BlogEditor';
 import type { Notice } from './SaveBar';
+import { Button, Empty, Input, Loading, Note, PageHeader, Select } from './ui';
 
 interface Post {
   slug: string;
@@ -17,7 +16,16 @@ interface Post {
   isPublished: boolean;
 }
 
-export default function BlogSection({ onDirty }: { onDirty: (dirty: boolean) => void }) {
+export default function BlogSection({
+  onDirty,
+  compose,
+  onComposed,
+}: {
+  onDirty: (dirty: boolean) => void;
+  /** Open a new post straight away (the overview's quick action). */
+  compose?: boolean;
+  onComposed?: () => void;
+}) {
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [query, setQuery] = useState('');
@@ -60,6 +68,12 @@ export default function BlogSection({ onDirty }: { onDirty: (dirty: boolean) => 
     });
   };
 
+  useEffect(() => {
+    if (!compose) return;
+    create();
+    onComposed?.();
+  }, [compose, onComposed]);
+
   const close = useCallback(
     (message?: string) => {
       setEditing(null);
@@ -82,63 +96,68 @@ export default function BlogSection({ onDirty }: { onDirty: (dirty: boolean) => 
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold">Blog posts</h2>
+      <PageHeader title="Blog posts" description={posts ? `${posts.length} post${posts.length === 1 ? '' : 's'}` : undefined}>
         <Button onClick={create}>
           <FilePlus2 size={16} aria-hidden="true" /> New post
         </Button>
-      </div>
+      </PageHeader>
       <div className="mb-3 flex flex-wrap gap-2">
-        <div className="relative min-w-0 flex-1 basis-48">
-          <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+        <div className="relative min-w-0 flex-1 basis-full sm:basis-48">
+          <Search size={16} aria-hidden="true" className="a-muted pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" />
           <Input
             type="search"
             aria-label="Search posts"
             placeholder="Search title, slug or tag"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="border-gray-300 pl-9 dark:border-gray-700"
+            className="!pl-10"
           />
         </div>
-        <select
-          aria-label="Filter by status"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          className="h-9 rounded-md border border-gray-300 bg-white pl-3 text-sm dark:border-gray-700 dark:bg-black"
-        >
+        <Select aria-label="Filter by status" value={filter} onChange={(e) => setFilter(e.target.value)} wrapperClassName="grow sm:grow-0 sm:w-44">
           <option value="all">All posts</option>
           <option value="published">Published</option>
           <option value="draft">Drafts</option>
-        </select>
+        </Select>
       </div>
       {notice && (
-        <p role={notice.ok ? 'status' : 'alert'} className={`mb-3 text-sm ${notice.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+        <Note tone={notice.ok ? 'ok' : 'bad'} className="mb-3">
           {notice.text}
-        </p>
+        </Note>
       )}
-      {unsavedNew && <p className="mb-3 text-sm text-amber-700 dark:text-amber-400">You have an unsaved new post on this device. Open “New post” to restore it.</p>}
-      {posts === null && !notice && <p role="status" className="text-sm text-gray-500">Loading…</p>}
-      {shown?.length === 0 && <p className="text-sm text-gray-500">No posts match.</p>}
-      <ul className="space-y-2">
-        {shown?.map((post) => (
-          <li key={post.slug}>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => open(post.slug)}
-              className="flex w-full items-center justify-between gap-3 rounded-2xl border border-gray-200 p-4 text-left hover:border-blue-500 disabled:opacity-60 dark:border-gray-800"
-            >
-              <span className="min-w-0">
-                <span className="block font-medium">{post.title}</span>
-                <span className="mt-0.5 block truncate text-xs text-gray-500">
-                  {[post.date, `/blogs/${post.slug}`, post.tags?.join(', ')].filter(Boolean).join(' · ')}
+      {unsavedNew && (
+        <Note tone="warn" className="mb-3">
+          You have an unsaved new post on this device. Open “New post” to restore it.
+        </Note>
+      )}
+      {posts === null && !notice && <Loading />}
+      {shown?.length === 0 && (
+        <Empty icon={FileText} title="No posts match.">
+          Try another search or filter.
+        </Empty>
+      )}
+      {!!shown?.length && (
+        <ul className="a-card divide-y divide-[var(--a-line)] overflow-hidden">
+          {shown.map((post) => (
+            <li key={post.slug}>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => open(post.slug)}
+                className="flex w-full items-center gap-3 p-4 text-left hover:bg-[var(--a-hover)] disabled:opacity-60"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold">{post.title}</span>
+                  <span className="a-muted mt-0.5 block truncate text-xs">
+                    {[post.date, `/blogs/${post.slug}`, post.tags?.join(', ')].filter(Boolean).join(' · ')}
+                  </span>
                 </span>
-              </span>
-              <Badge published={post.isPublished} />
-            </button>
-          </li>
-        ))}
-      </ul>
+                <Badge published={post.isPublished} />
+                <ChevronRight size={16} aria-hidden="true" className="a-muted hidden shrink-0 sm:block" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label'
 import { Send, Mail, Phone, MessageSquare, User } from 'lucide-react'
 import { toast } from 'sonner'
 import site from '@/data/content/site'
-import { sendContactMessage } from '@/app/contact/sendContactMessage'
+import { describeSendError, mailtoLink, sendContactMessage } from '@/app/contact/sendContactMessage'
 import Honeypot from '@/app/contact/Honeypot'
 
 
@@ -31,19 +31,21 @@ const Contact = () => {
 
   const honeypot = useRef<HTMLInputElement>(null)
   const [result, setResult] = useState<'sent' | 'failed' | null>(null)
+  const [errorText, setErrorText] = useState('')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsSubmitting(true)
     setResult(null)
     try {
-      await sendContactMessage(formData, honeypot.current?.value ?? '')
+      await sendContactMessage(formData, honeypot.current?.checked ? 'bot' : '')
       setResult('sent')
       setFormData({ name: '', phone: '', email: '', message: '' })
       toast('Message sent!')
     } catch (error) {
       console.error('Contact form error:', error)
       setResult('failed')
+      setErrorText(describeSendError(error))
       toast('Failed to send')
     } finally {
       setIsSubmitting(false)
@@ -219,8 +221,11 @@ const Contact = () => {
                   {result === 'sent' && 'Message sent. I will get back to you.'}
                   {result === 'failed' && (
                     <span className="text-rose-600 dark:text-rose-400">
-                      Your message was not sent. Email me at{' '}
-                      <a className="underline" href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
+                      Your message was not sent. {errorText}{' '}
+                      <a className="underline font-medium" href={mailtoLink(formData)}>
+                        Send it from your email app instead
+                      </a>{' '}
+                      (your text is filled in), or write to {site.contact.email}.
                     </span>
                   )}
                 </p>
@@ -234,14 +239,21 @@ const Contact = () => {
           <p className="text-gray-600 dark:text-gray-400 text-lg">
             Prefer a different way to connect? Find me on{" "}
             <a 
-              href="https://www.x.com/Anas_is_me/" 
+              href="https://x.com/Anas_is_me"
             target="_blank"
             rel="noopener noreferrer"
               className="text-blue-500 dark:text-blue-400 hover:underline font-medium"
             >
               social media
             </a>{" "}
-            or drop me a line directly.
+            or{" "}
+            <a
+              href={`mailto:${site.contact.email}`}
+              className="text-blue-500 dark:text-blue-400 hover:underline font-medium"
+            >
+              drop me a line directly
+            </a>
+            .
           </p>
         </div>
       </div>

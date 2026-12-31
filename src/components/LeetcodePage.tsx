@@ -31,9 +31,20 @@ const LeetcodePage = ({ stats, repos }: LeetcodePageProps) => {
             <h4 className="text-xl font-semibold text-gray-900 dark:text-white">LeetCode Progress</h4>
           </div>
           {stats ? (
-            <div className="h-64">
-              <LazyLeetcodeBar data={leetcodeProblemData} />
-            </div>
+            <>
+              <div className="h-64">
+                <LazyLeetcodeBar data={leetcodeProblemData} />
+              </div>
+              {stats.asOf && (
+                <p className="mt-3 text-center text-sm text-gray-500 dark:text-gray-400">
+                  Live LeetCode data could not be loaded. These figures are as of{' '}
+                  {new Date(stats.asOf).toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' })}.{' '}
+                  <a href={LEETCODE_PROFILE_URL} target="_blank" rel="noopener noreferrer" className="underline">
+                    View the profile
+                  </a>
+                </p>
+              )}
+            </>
           ) : (
             <div className="py-8 text-center">
               <p className="text-gray-700 dark:text-gray-300 font-medium">LeetCode data is unavailable right now.</p>

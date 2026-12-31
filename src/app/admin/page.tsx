@@ -15,14 +15,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   if (!('config' in result)) {
     return (
-      <section className="mx-auto max-w-xl py-10">
-        <p className="font-semibold text-blue-500 dark:text-blue-400">Admin</p>
-        <h1 className="mb-4 text-3xl font-bold">Setup needed</h1>
-        <p className="mb-4 text-gray-600 dark:text-gray-400">
+      <section className="admin-scope mx-auto max-w-xl py-12">
+        <h1 className="mb-2 text-2xl font-bold tracking-tight">Setup needed</h1>
+        <p className="a-muted mb-4 text-sm">
           Sign-in is switched off until these environment variables are set, then the site is redeployed (or the dev
           server restarted). <code>.env.example</code> describes each one.
         </p>
-        <ul className="space-y-2 rounded-2xl border border-gray-200 p-5 text-sm dark:border-gray-800">
+        <ul className="a-card space-y-2 p-5 text-sm">
           {result.problems.map((problem) => (
             <li key={problem}>{problem}</li>
           ))}

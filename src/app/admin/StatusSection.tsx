@@ -1,13 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowUpRight, Github } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Activity, ArrowUpRight, Github, RefreshCw } from 'lucide-react';
 import CheckedAgo from '@/components/status/CheckedAgo';
 import UptimeBars from '@/components/status/UptimeBars';
 import { TONE } from '@/components/status/tone';
 import type { HistoryState, ServiceStatus } from '@/lib/status';
 import { api, errorText } from './api';
+import { Button, Empty, Loading, Note, PageHeader } from './ui';
 
 interface Report {
   services: ServiceStatus[];
@@ -48,16 +48,22 @@ export default function StatusSection() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold">Status</h2>
-        <Button variant="outline" onClick={load} disabled={busy}>
+      <PageHeader title="Status" description="Live checks for your deployments.">
+        <Button variant="secondary" onClick={load} disabled={busy}>
+          <RefreshCw size={15} aria-hidden="true" className={busy ? 'motion-safe:animate-spin' : ''} />
           {busy ? 'Checking…' : 'Refresh'}
         </Button>
-      </div>
-      {error && <p role="alert" className="mb-3 text-sm text-rose-600 dark:text-rose-400">{error}</p>}
+      </PageHeader>
+      {error && (
+        <Note tone="bad" className="mb-3">
+          {error}
+        </Note>
+      )}
+      {!report && busy && <Loading rows={4} />}
+      {!report && !busy && <Empty icon={Activity} title="No results to show">Use Refresh to try again.</Empty>}
       {report && (
         <>
-          <div className="rounded-2xl border border-gray-200 p-5 dark:border-gray-800">
+          <div className="a-card p-5">
             <p className="flex items-center gap-3 text-lg font-bold">
               <span className={`h-3 w-3 shrink-0 rounded-full ${TONE[overall].dot}`} aria-hidden="true" />
               {!services.length
@@ -80,7 +86,7 @@ export default function StatusSection() {
                 : 'Uptime history could not be loaded just now. The live checks are unaffected.'}
             </p>
           )}
-          <ul className="mt-4 divide-y divide-gray-200 rounded-2xl border border-gray-200 dark:divide-gray-800 dark:border-gray-800">
+          <ul className="a-card mt-4 divide-y divide-[var(--a-line)]">
             {services.map((service) => {
               const { result } = service;
               const tone = TONE[result.code];

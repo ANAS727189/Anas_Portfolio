@@ -1,17 +1,10 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { ArrowDown, ArrowUp, ChevronDown, ImageUp, Plus, Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
+import { ArrowDown, ArrowUp, ChevronRight, ImageUp, Inbox, Plus, Trash2 } from 'lucide-react';
 import type { Field } from '@/lib/admin/schema';
 import { api, errorText } from './api';
-
-const control = 'border-gray-300 dark:border-gray-700';
-const selectClass = `h-9 w-full rounded-md border ${control} bg-white px-2 text-sm dark:bg-black`;
-const iconButton =
-  'rounded-md p-2 text-gray-500 hover:bg-gray-100 hover:text-black disabled:opacity-30 dark:hover:bg-gray-900 dark:hover:text-white';
+import { Button, Empty, Input, Select, Textarea } from './ui';
 
 export function emptyValue(field: Field): unknown {
   if (field.kind === 'text') return field.options && !field.optional ? field.options[0] : '';
@@ -50,7 +43,7 @@ export function UploadButton({ onUploaded }: { onUploaded: (path: string) => voi
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
       <label
-        className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border ${control} px-3 text-sm focus-within:ring-2 focus-within:ring-blue-500`}
+        className="a-btn a-btn-secondary a-focus"
       >
         <ImageUp size={16} aria-hidden="true" />
         {busy ? 'Uploading…' : 'Upload image'}
@@ -76,7 +69,7 @@ export function UploadButton({ onUploaded }: { onUploaded: (path: string) => voi
           }}
         />
       </label>
-      <span role="status" className="text-xs text-gray-500">
+      <span role="status" className="a-muted text-xs">
         {status}
       </span>
     </span>
@@ -84,7 +77,7 @@ export function UploadButton({ onUploaded }: { onUploaded: (path: string) => voi
 }
 
 const Help = ({ children }: { children?: string }) =>
-  children ? <p className="text-xs text-gray-500">{children}</p> : null;
+  children ? <p className="a-muted mt-1.5 text-xs">{children}</p> : null;
 
 interface EditorProps {
   field: Field;
@@ -97,30 +90,30 @@ interface EditorProps {
 export default function FieldEditor({ field, value, onChange, bare }: EditorProps) {
   const id = useId();
   const label = (
-    <label htmlFor={id} className="block text-sm font-medium">
+    <label htmlFor={id} className="a-label">
       {field.label}
-      {'optional' in field && field.optional && <span className="font-normal text-gray-500"> (optional)</span>}
+      {'optional' in field && field.optional && <span className="a-muted font-normal"> (optional)</span>}
     </label>
   );
 
   if (field.kind === 'text') {
-    const common = { id, value: value ?? '', className: control };
+    const common = { id, value: value ?? '' };
     return (
-      <div className="space-y-1.5">
+      <div>
         {label}
         {field.options ? (
-          <select id={id} value={value ?? ''} onChange={(e) => onChange(e.target.value)} className={selectClass}>
+          <Select id={id} value={value ?? ''} onChange={(e) => onChange(e.target.value)}>
             {field.optional && <option value="">None</option>}
             {field.options.map((option) => (
               <option key={option}>{option}</option>
             ))}
-          </select>
+          </Select>
         ) : field.multiline ? (
           <Textarea
             {...common}
             maxLength={field.max}
             rows={field.max > 10_000 ? 24 : 4}
-            className={`${control} ${field.max > 10_000 ? 'font-mono' : ''}`}
+            className={field.max > 10_000 ? 'font-mono' : ''}
             onChange={(e) => onChange(e.target.value)}
           />
         ) : (
@@ -132,10 +125,10 @@ export default function FieldEditor({ field, value, onChange, bare }: EditorProp
           />
         )}
         {field.format === 'image' && (
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="mt-2 flex flex-wrap items-center gap-3">
             {value && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={previews.get(value) ?? value} alt="" className="h-12 w-20 rounded object-cover" />
+              <img src={previews.get(value) ?? value} alt="" className="a-line h-12 w-20 rounded-md border object-contain" />
             )}
             <UploadButton onUploaded={onChange} />
           </div>
@@ -147,7 +140,7 @@ export default function FieldEditor({ field, value, onChange, bare }: EditorProp
 
   if (field.kind === 'int') {
     return (
-      <div className="space-y-1.5">
+      <div>
         {label}
         <Input
           id={id}
@@ -155,7 +148,6 @@ export default function FieldEditor({ field, value, onChange, bare }: EditorProp
           min={field.min}
           max={field.max}
           value={value ?? ''}
-          className={control}
           onChange={(e) => onChange(e.target.value === '' ? undefined : Number(e.target.value))}
         />
         <Help>{field.help}</Help>
@@ -165,8 +157,8 @@ export default function FieldEditor({ field, value, onChange, bare }: EditorProp
 
   if (field.kind === 'bool') {
     return (
-      <div className="space-y-1">
-        <label className="flex items-center gap-2 text-sm font-medium">
+      <div>
+        <label className="flex items-center gap-2 text-sm font-semibold">
           <input type="checkbox" className="size-4 accent-blue-500" checked={!!value} onChange={(e) => onChange(e.target.checked)} />
           {field.label}
         </label>
@@ -183,8 +175,8 @@ export default function FieldEditor({ field, value, onChange, bare }: EditorProp
       ));
     if (bare) return <div className="space-y-4">{fields}</div>;
     return (
-      <fieldset className="min-w-0 space-y-4 rounded-2xl border border-gray-200 p-4 dark:border-gray-800">
-        <legend className="px-1 font-semibold">{field.label}</legend>
+      <fieldset className="a-line min-w-0 space-y-4 rounded-xl border p-4">
+        <legend className="px-1 text-sm font-bold">{field.label}</legend>
         {fields}
       </fieldset>
     );
@@ -192,14 +184,13 @@ export default function FieldEditor({ field, value, onChange, bare }: EditorProp
 
   if (field.item.kind === 'text') {
     return (
-      <div className="space-y-1.5">
+      <div>
         {label}
         <Textarea
           id={id}
           rows={Math.min(Math.max((value?.length ?? 0) + 1, 3), 12)}
           value={(value ?? []).join('\n')}
           onChange={(e) => onChange(e.target.value.split('\n'))}
-          className={control}
         />
         <Help>{field.help}</Help>
       </div>
@@ -220,43 +211,55 @@ function ObjectList({ field, value, onChange, bare }: EditorProps & { field: Ext
     setOpen((current) => (current === from ? to : current === to ? from : current));
   };
 
+  const add = (
+    <Button
+      variant="secondary"
+      disabled={value.length >= field.max}
+      onClick={() => {
+        onChange([emptyValue(field.item), ...value]);
+        setOpen(0);
+      }}
+    >
+      <Plus size={16} aria-hidden="true" /> Add {field.item.label.toLowerCase()}
+    </Button>
+  );
+
   return (
     <div className="min-w-0 space-y-3">
-      {!bare && <p className="font-semibold">{field.label}</p>}
-      <Help>{field.help}</Help>
-      <Button
-        type="button"
-        variant="outline"
-        disabled={value.length >= field.max}
-        onClick={() => {
-          onChange([emptyValue(field.item), ...value]);
-          setOpen(0);
-        }}
-      >
-        <Plus size={16} aria-hidden="true" /> Add {field.item.label.toLowerCase()}
-      </Button>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          {!bare && <p className="text-sm font-bold">{field.label}</p>}
+          <p className="a-muted text-xs">
+            {value.length} {value.length === 1 ? 'entry' : 'entries'}
+            {field.help && ` · ${field.help}`}
+          </p>
+        </div>
+        {add}
+      </div>
+      {value.length === 0 && <Empty icon={Inbox} title="Nothing here yet" />}
       <ul className="space-y-2">
         {value.map((item: any, i: number) => (
-          <li key={i} className="rounded-2xl border border-gray-200 dark:border-gray-800">
-            <div className="flex items-center gap-1 p-1.5">
+          <li key={i} className="a-card">
+            <div className="flex items-center gap-0.5 p-1.5">
               <button
                 type="button"
                 aria-expanded={open === i}
                 onClick={() => setOpen(open === i ? null : i)}
-                className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm font-medium"
+                className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm font-semibold hover:bg-[var(--a-hover)]"
               >
-                <ChevronDown size={16} aria-hidden="true" className={`shrink-0 ${open === i ? 'rotate-180' : ''}`} />
+                <ChevronRight size={16} aria-hidden="true" className={`a-muted shrink-0 transition-transform ${open === i ? 'rotate-90' : ''}`} />
                 <span className="truncate">{name(item, i)}</span>
               </button>
-              <button type="button" className={iconButton} disabled={i === 0} onClick={() => move(i, i - 1)} aria-label={`Move ${name(item, i)} up`}>
-                <ArrowUp size={16} />
-              </button>
-              <button type="button" className={iconButton} disabled={i === value.length - 1} onClick={() => move(i, i + 1)} aria-label={`Move ${name(item, i)} down`}>
-                <ArrowDown size={16} />
-              </button>
-              <button
-                type="button"
-                className={iconButton}
+              <Button variant="ghost" size="icon" disabled={i === 0} onClick={() => move(i, i - 1)} aria-label={`Move ${name(item, i)} up`}>
+                <ArrowUp size={15} />
+              </Button>
+              <Button variant="ghost" size="icon" disabled={i === value.length - 1} onClick={() => move(i, i + 1)} aria-label={`Move ${name(item, i)} down`}>
+                <ArrowDown size={15} />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="hover:!text-[var(--a-bad)]"
                 aria-label={`Delete ${name(item, i)}`}
                 onClick={() => {
                   if (!window.confirm(`Delete "${name(item, i)}"? It is only removed from the site once you save.`)) return;
@@ -264,11 +267,11 @@ function ObjectList({ field, value, onChange, bare }: EditorProps & { field: Ext
                   setOpen(null);
                 }}
               >
-                <Trash2 size={16} />
-              </button>
+                <Trash2 size={15} />
+              </Button>
             </div>
             {open === i && (
-              <div className="border-t border-gray-200 p-4 dark:border-gray-800">
+              <div className="a-line border-t p-4 sm:p-5">
                 <FieldEditor field={field.item} value={item} bare onChange={(next) => onChange(value.map((v: unknown, j: number) => (j === i ? next : v)))} />
               </div>
             )}

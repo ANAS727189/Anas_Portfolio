@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ImageUp, Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { BLOG_SLUG, blogSchema, validate } from '@/lib/admin/schema';
 import { api, errorText } from './api';
 import { Badge } from './BlogBadge';
@@ -12,6 +11,7 @@ import { previews, uploadImage } from './FieldEditor';
 import { insertBlock, smartKey, wrap } from './markdownEdit';
 import type { Notice } from './SaveBar';
 import TagInput from './TagInput';
+import { Button, Input, Note } from './ui';
 
 /** sha is empty for a post that has not been created yet. */
 export interface Editing {
@@ -59,9 +59,6 @@ const clearAutosave = (slug: string) => {
     window.localStorage.removeItem(autosaveKey(slug));
   } catch {}
 };
-
-const field =
-  'w-full rounded-md border border-gray-300 bg-transparent px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-700';
 
 export default function BlogEditor({
   initial,
@@ -266,14 +263,14 @@ export default function BlogEditor({
   const cover: string = data.image;
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Post editor" onKeyDown={onShortcut} className="fixed inset-0 z-[90] flex flex-col bg-white text-black dark:bg-black dark:text-white">
-      <header className="flex shrink-0 flex-wrap items-center gap-2 border-b border-gray-200 px-3 py-2 dark:border-gray-800">
+    <div role="dialog" aria-modal="true" aria-label="Post editor" onKeyDown={onShortcut} className="fixed inset-0 z-[90] flex flex-col bg-[var(--a-bg)] text-[var(--a-text)]">
+      <header className="flex shrink-0 flex-wrap items-center gap-2 border-b border-[#e7e7ea] px-3 py-2 dark:border-[#222226]">
         <Button variant="ghost" size="sm" onClick={close}>
           <ArrowLeft size={16} aria-hidden="true" /> Posts
         </Button>
         <Badge published={data.isPublished} />
         <span className="hidden text-xs text-gray-500 sm:inline">{uploads ? 'Uploading…' : dirty ? 'Unsaved changes' : isNew ? 'New post' : 'Saved'}</span>
-        <div className="ml-auto flex rounded-lg border border-gray-200 p-0.5 dark:border-gray-800" role="group" aria-label="View">
+        <div className="ml-auto a-line flex rounded-lg border p-0.5" role="group" aria-label="View">
           {(['write', 'split', 'preview'] as const).map((m) => (
             <button
               key={m}
@@ -281,7 +278,7 @@ export default function BlogEditor({
               aria-pressed={mode === m}
               onClick={() => setMode(m)}
               className={`rounded-md px-3 py-1 text-xs font-semibold capitalize ${m === 'split' ? 'hidden md:block' : ''} ${
-                mode === m ? 'bg-gray-100 dark:bg-gray-800' : 'text-gray-500'
+                mode === m ? 'bg-[var(--a-hover)]' : 'a-muted'
               }`}
             >
               {m}
@@ -290,11 +287,11 @@ export default function BlogEditor({
         </div>
         <div className="flex w-full justify-end gap-2 sm:w-auto">
           {!isNew && (
-            <Button variant="ghost" size="sm" onClick={remove} disabled={busy} aria-label="Delete post" className="text-rose-600 dark:text-rose-400">
+            <Button variant="danger" size="icon" onClick={remove} disabled={busy} aria-label="Delete post">
               <Trash2 size={16} />
             </Button>
           )}
-          <Button variant="outline" size="sm" disabled={busy} onClick={() => save(false)}>
+          <Button variant="secondary" size="sm" disabled={busy} onClick={() => save(false)}>
             {data.isPublished ? 'Unpublish' : 'Save draft'}
           </Button>
           <Button size="sm" disabled={busy || (data.isPublished && !dirty)} onClick={() => save(true)}>
@@ -321,7 +318,7 @@ export default function BlogEditor({
           </Button>
           <Button
             size="sm"
-            variant="outline"
+            variant="secondary"
             onClick={() => {
               clearAutosave(isNew ? '' : slug);
               setRecovered(null);
@@ -332,9 +329,9 @@ export default function BlogEditor({
         </div>
       )}
       {notice && (
-        <p role={notice.ok ? 'status' : 'alert'} className={`shrink-0 border-b border-gray-200 px-4 py-2 text-sm dark:border-gray-800 ${notice.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+        <Note tone={notice.ok ? 'ok' : 'bad'} className="shrink-0 !rounded-none !border-x-0 !border-t-0 !px-4">
           {notice.text}
-        </p>
+        </Note>
       )}
       {mode !== 'preview' && <BlogToolbar target={() => (busy ? null : body.current)} onImage={() => imagePicker.current?.click()} />}
       <input
@@ -381,13 +378,13 @@ export default function BlogEditor({
                 className="w-full resize-none bg-transparent text-gray-600 outline-none [field-sizing:content] placeholder:text-gray-400 dark:text-gray-400 dark:placeholder:text-gray-600"
               />
 
-              <details open={isNew} className="rounded-xl border border-gray-200 dark:border-gray-800">
-                <summary className="cursor-pointer px-4 py-2.5 text-sm font-semibold">Post settings</summary>
-                <fieldset disabled={busy} className="grid min-w-0 gap-3 border-t border-gray-200 p-4 dark:border-gray-800 sm:grid-cols-2">
-                  <label className="text-xs font-medium text-gray-500 sm:col-span-2">
+              <details open={isNew} className="a-card">
+                <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">Post settings</summary>
+                <fieldset disabled={busy} className="a-line grid min-w-0 gap-4 border-t p-4 sm:grid-cols-2">
+                  <label className="a-label sm:col-span-2">
                     URL slug
-                    <input
-                      className={`${field} mt-1 font-mono text-black read-only:opacity-60 dark:text-white`}
+                    <Input
+                      className="mt-1.5 font-mono font-normal"
                       value={slug}
                       maxLength={80}
                       readOnly={!isNew}
@@ -397,31 +394,31 @@ export default function BlogEditor({
                         setEditing({ ...editing, slug: e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-') });
                       }}
                     />
-                    <span className="mt-1 block font-normal">
+                    <span className="a-muted mt-1.5 block break-all text-xs font-normal">
                       /blogs/{slug || '…'}
                       {!isNew && ' · fixed once saved'}
                     </span>
                   </label>
-                  <label className="text-xs font-medium text-gray-500">
+                  <label className="a-label">
                     Date
-                    <input type="date" className={`${field} mt-1 text-black dark:text-white dark:[color-scheme:dark]`} value={data.date} onChange={(e) => set({ date: e.target.value })} />
+                    <Input type="date" className="mt-1.5 font-normal" value={data.date} onChange={(e) => set({ date: e.target.value })} />
                   </label>
-                  <label className="text-xs font-medium text-gray-500">
+                  <label className="a-label">
                     Author
-                    <input className={`${field} mt-1 text-black dark:text-white`} maxLength={60} value={data.author} onChange={(e) => set({ author: e.target.value })} />
+                    <Input className="mt-1.5 font-normal" maxLength={60} value={data.author} onChange={(e) => set({ author: e.target.value })} />
                   </label>
                   <div className="sm:col-span-2">
-                    <label htmlFor="post-tags" className="mb-1 block text-xs font-medium text-gray-500">Tags</label>
+                    <label htmlFor="post-tags" className="a-label">Tags</label>
                     <TagInput id="post-tags" tags={data.tags} onChange={(tags) => set({ tags })} />
                   </div>
                   <div className="sm:col-span-2">
-                    <p className="mb-1 text-xs font-medium text-gray-500">Cover image (optional)</p>
+                    <p className="a-label">Cover image (optional)</p>
                     {cover && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={previews.get(cover) ?? cover} alt="Cover preview" className="mb-2 h-40 w-full rounded-lg object-cover" />
                     )}
                     <div className="flex flex-wrap items-center gap-2">
-                      <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-gray-300 px-3 text-sm focus-within:ring-2 focus-within:ring-blue-500 dark:border-gray-700">
+                      <label className="a-btn a-btn-secondary a-focus">
                         <ImageUp size={16} aria-hidden="true" /> {cover ? 'Replace' : 'Upload'}
                         <input
                           type="file"
@@ -434,7 +431,7 @@ export default function BlogEditor({
                           }}
                         />
                       </label>
-                      <input aria-label="Cover image path or URL" placeholder="or a path like /react-tut.webp" className={`${field} min-w-0 flex-1 basis-40`} value={cover} onChange={(e) => set({ image: e.target.value })} />
+                      <Input aria-label="Cover image path or URL" placeholder="or a path like /react-tut.webp" className="flex-1 basis-40" value={cover} onChange={(e) => set({ image: e.target.value })} />
                       {cover && (
                         <Button type="button" variant="ghost" size="sm" onClick={() => set({ image: '' })}>
                           Remove
@@ -478,13 +475,13 @@ export default function BlogEditor({
           </div>
         )}
         {mode !== 'write' && (
-          <div aria-label="Preview" className={`min-h-0 overflow-y-auto ${mode === 'split' ? 'hidden border-l border-gray-200 dark:border-gray-800 md:block' : ''}`}>
+          <div aria-label="Preview" className={`min-h-0 overflow-y-auto ${mode === 'split' ? 'hidden border-l border-[#e7e7ea] dark:border-[#222226] md:block' : ''}`}>
             <BlogPreview data={data} />
           </div>
         )}
       </div>
 
-      <footer className="flex shrink-0 flex-wrap justify-between gap-x-4 border-t border-gray-200 px-4 py-1.5 text-xs text-gray-500 dark:border-gray-800">
+      <footer className="flex shrink-0 flex-wrap justify-between gap-x-4 border-t border-[#e7e7ea] px-4 py-1.5 text-xs text-gray-500 dark:border-[#222226]">
         <span>
           {words} {words === 1 ? 'word' : 'words'} · {minutes} min read
         </span>

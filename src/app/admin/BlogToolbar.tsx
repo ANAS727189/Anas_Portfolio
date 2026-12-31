@@ -5,6 +5,7 @@ import {
   Strikethrough, Table,
 } from 'lucide-react';
 import { insertBlock, prefixLines, wrap } from './markdownEdit';
+import { Select } from './ui';
 
 const LANGUAGES = [
   'typescript', 'tsx', 'javascript', 'jsx', 'go', 'python', 'cpp', 'c', 'java', 'rust', 'bash', 'json', 'yaml', 'sql',
@@ -25,8 +26,7 @@ export const numbered = (el: HTMLTextAreaElement) => prefixLines(el, (i) => `${i
 
 const button =
   'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 hover:text-black dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white';
-const select =
-  'h-8 shrink-0 rounded-md border border-gray-300 bg-white pl-2 text-sm dark:border-gray-700 dark:bg-black';
+const select = '!h-8 !text-[13px]';
 const Divider = () => <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-gray-200 dark:bg-gray-800" />;
 
 export default function BlogToolbar({ target, onImage }: { target: () => HTMLTextAreaElement | null; onImage: () => void }) {
@@ -41,7 +41,7 @@ export default function BlogToolbar({ target, onImage }: { target: () => HTMLTex
   );
 
   return (
-    <div role="toolbar" aria-label="Formatting" className="flex shrink-0 items-center gap-0.5 overflow-x-auto border-b border-gray-200 px-2 py-1.5 dark:border-gray-800 md:justify-center">
+    <div role="toolbar" aria-label="Formatting" className="flex shrink-0 items-center gap-0.5 overflow-x-auto a-line border-b px-2 py-1.5 md:justify-center">
       {tool('Heading 1', Heading1, (el) => heading(el, 1))}
       {tool('Heading 2 (Ctrl+Alt+2)', Heading2, (el) => heading(el, 2))}
       {tool('Heading 3 (Ctrl+Alt+3)', Heading3, (el) => heading(el, 3))}
@@ -63,7 +63,8 @@ export default function BlogToolbar({ target, onImage }: { target: () => HTMLTex
         <ImagePlus size={16} />
       </button>
       <Divider />
-      <select
+      <Select
+        wrapperClassName="w-36 shrink-0"
         aria-label="Insert code block"
         value=""
         className={select}
@@ -79,11 +80,12 @@ export default function BlogToolbar({ target, onImage }: { target: () => HTMLTex
         {LANGUAGES.map((language) => (
           <option key={language}>{language}</option>
         ))}
-      </select>
-      <select
+      </Select>
+      <Select
+        wrapperClassName="ml-1 w-32 shrink-0"
         aria-label="Insert callout"
         value=""
-        className={`${select} ml-1`}
+        className={select}
         onChange={(e) => {
           const type = e.target.value;
           const el = target();
@@ -96,7 +98,7 @@ export default function BlogToolbar({ target, onImage }: { target: () => HTMLTex
         <option value="info">Info</option>
         <option value="tip">Tip</option>
         <option value="best-practice">Best practice</option>
-      </select>
+      </Select>
     </div>
   );
 }

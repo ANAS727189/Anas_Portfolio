@@ -11,11 +11,11 @@ export default function TagInput({ id, tags, onChange }: { id: string; tags: str
     setText('');
   };
   return (
-    <div className="flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-gray-300 px-2 py-1 focus-within:ring-2 focus-within:ring-blue-500 dark:border-gray-700">
+    <div className="a-input a-focus !flex !h-auto min-h-10 flex-wrap items-center gap-1.5 !px-2 !py-1.5">
       {tags.map((tag) => (
-        <span key={tag} className="inline-flex items-center gap-1 rounded-md bg-gray-100 py-0.5 pl-2 pr-1 text-sm dark:bg-gray-800">
+        <span key={tag} className="inline-flex items-center gap-1 rounded-md bg-[var(--a-hover)] py-0.5 pl-2 pr-1 text-sm">
           {tag}
-          <button type="button" aria-label={`Remove tag ${tag}`} onClick={() => onChange(tags.filter((t) => t !== tag))} className="rounded p-0.5 hover:bg-gray-200 dark:hover:bg-gray-700">
+          <button type="button" aria-label={`Remove tag ${tag}`} onClick={() => onChange(tags.filter((t) => t !== tag))} className="rounded p-0.5 hover:bg-[var(--a-line-strong)]">
             <X size={12} />
           </button>
         </span>

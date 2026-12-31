@@ -5,6 +5,7 @@ import { contentSchemas, validateContent, type ContentName } from '@/lib/admin/s
 import { api, errorText, savedMessage } from './api';
 import FieldEditor from './FieldEditor';
 import SaveBar, { type Notice } from './SaveBar';
+import { Loading, PageHeader, Select } from './ui';
 
 function Podium({ projects, onChange }: { projects: any[]; onChange: (next: any[]) => void }) {
   const pick = (rank: number, index: number) =>
@@ -16,18 +17,19 @@ function Podium({ projects, onChange }: { projects: any[]; onChange: (next: any[
     );
 
   return (
-    <fieldset className="mb-6 min-w-0 rounded-2xl border border-gray-200 p-4 dark:border-gray-800">
-      <legend className="px-1 font-semibold">Podium</legend>
-      <p className="mb-3 text-xs text-gray-500">
+    <fieldset className="a-card mb-5 min-w-0 p-4">
+      <legend className="sr-only">Podium</legend>
+      <p aria-hidden="true" className="text-sm font-bold">Podium</p>
+      <p className="a-muted mb-3 text-xs">
         The home page shows the podium only when all three are picked. The four cards under it are the next projects in
         the list order below.
       </p>
       <div className="grid gap-3 sm:grid-cols-3">
         {[1, 2, 3].map((rank) => (
-          <label key={rank} className="min-w-0 text-sm font-medium">
+          <label key={rank} className="a-label min-w-0">
             #{rank}
-            <select
-              className="mt-1 h-9 w-full rounded-md border border-gray-300 bg-white px-2 dark:border-gray-700 dark:bg-black"
+            <Select
+              wrapperClassName="mt-1.5 font-normal"
               value={projects.findIndex((p) => p.weeklyRank === rank)}
               onChange={(e) => pick(rank, Number(e.target.value))}
             >
@@ -37,7 +39,7 @@ function Podium({ projects, onChange }: { projects: any[]; onChange: (next: any[
                   {project.title || `New entry ${i + 1}`}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         ))}
       </div>
@@ -97,13 +99,19 @@ export default function ContentSection({ name, onDirty }: { name: ContentName; o
 
   return (
     <div>
-      <h2 className="mb-4 text-xl font-semibold">{contentSchemas[name].label}</h2>
+      <PageHeader title={contentSchemas[name].label} />
       {data === null ? (
-        !notice && <p role="status" className="text-sm text-gray-500">Loading…</p>
+        !notice && <Loading rows={4} />
       ) : (
         <fieldset disabled={busy} className="min-w-0">
           {name === 'projects' && <Podium projects={data} onChange={setData} />}
-          <FieldEditor field={contentSchemas[name]} value={data} onChange={setData} bare />
+          {contentSchemas[name].kind === 'object' ? (
+            <div className="a-card p-4 sm:p-5">
+              <FieldEditor field={contentSchemas[name]} value={data} onChange={setData} bare />
+            </div>
+          ) : (
+            <FieldEditor field={contentSchemas[name]} value={data} onChange={setData} bare />
+          )}
         </fieldset>
       )}
       <SaveBar dirty={dirty} busy={busy} notice={notice} onSave={save} onReload={reload} />
