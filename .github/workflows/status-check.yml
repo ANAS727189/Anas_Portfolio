@@ -15,7 +15,6 @@ on:
 
 permissions:
   contents: write # status-data branch
-  issues: write
 
 concurrency:
   group: status-check
