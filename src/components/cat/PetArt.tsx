@@ -39,6 +39,34 @@ function Head() {
         </g>
         <path data-r="lids" d="M-11.5-1q4 3.4 8 0M3.500-1q4 3.4 8 0" {...line} strokeWidth="1.6" display="none" />
         <path data-r="glad" d="M-11.5 1q4-5 8 0M3.500 1q4-5 8 0" {...line} strokeWidth="1.7" display="none" />
+        {/* Faces for the moods: huge wet eyes, a stare into nothing, very cool. */}
+        <g data-r="beg" display="none">
+          {[-7.8, 7.8].map((cx) => (
+            <g key={cx} transform={`translate(${cx} -0.5)`}>
+              <circle r="7" fill="#1a1208" stroke={INK} strokeWidth="1.3" />
+              <g className="c-wet">
+                <circle cx="2.2" cy="-2.6" r="2.7" fill="#fff" />
+                <circle cx="-2.6" cy="2" r="1.4" fill="#fff" />
+                <path d="M-5 3.6q5 3.6 10 0-1 3.4-5 3.4t-5-3.4Z" fill="#8fd8ff" opacity="0.85" />
+              </g>
+            </g>
+          ))}
+        </g>
+        <g data-r="void" display="none">
+          {[-7.5, 7.5].map((cx) => (
+            <g key={cx}>
+              <circle cx={cx} cy="-1" r="5.8" fill="#d9e86a" stroke={INK} strokeWidth="1.3" />
+              <circle cx={cx} cy="-1" r="5" fill="#07040a" />
+              <circle cx={cx + 1.6} cy="-2.8" r="0.8" fill="#fff" />
+            </g>
+          ))}
+        </g>
+        <g data-r="shades" display="none">
+          <g className="c-shades">
+            <path d="M-17-5H17V-2.5H14.500Q13.500 5.500 7.500 5.500T1.800-2H-1.800Q-2.500 5.500-7.500 5.500T-14.500-2.500H-17Z" fill="#111827" stroke="#000" strokeWidth="1" strokeLinejoin="round" />
+            <path d="M-12-2.500l3 0-4 5M5-2.500l3 0-4 5" stroke="#fff" strokeWidth="1.1" opacity="0.7" fill="none" />
+          </g>
+        </g>
       </g>
       <g data-r="muzzle">
         <path d="M-8 8Q-7 3 0 4.500Q7 3 8 8Q5 13 0 12T-8 8Z" fill={CHEST} />
@@ -126,6 +154,28 @@ export function Toys() {
         <path d="M38 24h20M48 24v12" stroke="#6b4a26" strokeWidth="2" opacity="0.5" />
       </svg>
       <span {...toy} data-toy="dot" />
+      <svg {...toy} data-toy="shelf" viewBox="0 0 78 30" width="78" height="30">
+        <path d="M3 4h72v6H3Z" fill="#c99a63" stroke="#6b4a26" strokeWidth="1.8" strokeLinejoin="round" />
+        <path d="M14 10v19M64 10v19M14 22l12-12M64 22 52 10" fill="none" stroke="#6b4a26" strokeWidth="2.600" strokeLinecap="round" />
+      </svg>
+      <svg {...toy} data-toy="glass" viewBox="0 0 18 24" width="17" height="23">
+        <path d="M3 9h12l-1.500 13h-9Z" fill="#f8fafc" />
+        <path d="M2 2h14l-2 20H4Z" fill="#bae6fd" fillOpacity="0.35" stroke="#3b82c4" strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="M5 5l1 13" stroke="#fff" strokeWidth="1.3" strokeLinecap="round" />
+      </svg>
+      <svg {...toy} data-toy="shards" viewBox="0 0 60 16" width="60" height="16">
+        <ellipse cx="30" cy="13" rx="27" ry="3" fill="#f8fafc" stroke="#94a3b8" strokeWidth="0.8" />
+        <path d="M10 13l3-8 6 7ZM24 12l2-11 7 10ZM38 13l8-7 1 8ZM50 14l5-4 2 4Z" fill="#bae6fd" stroke="#3b82c4" strokeWidth="1.2" strokeLinejoin="round" />
+      </svg>
+      <svg {...toy} data-toy="tiny" viewBox="0 0 62 30" width="72" height="35">
+        <path d="M5 7h52v21H5Z" fill="#c99a63" stroke="#6b4a26" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M5 7 0 1h13l5 6M57 7l5-6H49l-5 6" fill="#dcb27d" stroke="#6b4a26" strokeWidth="1.8" strokeLinejoin="round" />
+        <path d="M22 17h18M31 17v8" stroke="#6b4a26" strokeWidth="1.6" opacity="0.5" />
+      </svg>
+      <svg {...toy} data-toy="keyboard" viewBox="0 0 120 16" width="120" height="16">
+        <path d="M6 1h108l5 14H1Z" fill="#cbd5e1" stroke="#334155" strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="M10 4.500h100M8 8h104M36 12h48" stroke="#475569" strokeWidth="2.400" strokeDasharray="5 2.500" />
+      </svg>
     </>
   );
 }

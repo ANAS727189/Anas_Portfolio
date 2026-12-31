@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { Play } from "./engine";
 import { BADGES, TRICKS, readLife } from "./life";
+import { MOODS } from "./moods";
 
 type Props = { laser: boolean; style: React.CSSProperties; onPlay: (what: Play) => void; onRename: (name: string) => void; onClose: () => void };
 
@@ -61,6 +62,15 @@ export default function Panel({ laser, style, onPlay, onRename, onClose }: Props
           </dl>
           <div className="cat-grid">
             {TOYS.filter(([id]) => laser || id !== "laser").map(([id, icon, label]) => (
+              <button type="button" key={id} onClick={() => onPlay(id)}>
+                <span aria-hidden="true">{icon}</span>
+                {label}
+              </button>
+            ))}
+          </div>
+          <p>Cat things</p>
+          <div className="cat-moods">
+            {MOODS.map(([id, icon, label]) => (
               <button type="button" key={id} onClick={() => onPlay(id)}>
                 <span aria-hidden="true">{icon}</span>
                 {label}

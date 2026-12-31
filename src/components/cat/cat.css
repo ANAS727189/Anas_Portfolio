@@ -4,6 +4,11 @@
 .cat-body, .cat-toy, .cat-bubble, .cat-menu, .cat-fx { position: absolute; left: 0; top: 0; }
 .cat-body { width: var(--cat-w); height: calc(var(--cat-w) * 0.7667); visibility: hidden; transition: opacity 0.25s; }
 .cat-body.cat-shy { opacity: 0.3; }
+/* Mid-leap after a fish it stays solid to the eye; taps still go through. */
+.cat-body[data-mode="fish"].cat-shy { opacity: 0.92; }
+/* Leaping or tearing about, the cat outruns the shy check, so it takes no taps at all. */
+.cat-body:is([data-mode="fish"], [data-mode="zoomies"]) :is(.cat-hit, .cat-toybtn):not(:focus-visible) { pointer-events: none; }
+.cat-body:is([data-mode="fish"], [data-mode="zoomies"]) .cat-toybtn:not(:focus-visible) { opacity: 0; }
 .cat-bounce, .cat-art { display: block; width: 100%; height: 100%; }
 .cat-bounce { transform-origin: 50% 93%; }
 .cat-art { overflow: visible; --cat-fur: #f6a552; --cat-shade: #d97a2b; --cat-chest: #fff0d9; --cat-ink: #4a2a17; }
@@ -28,8 +33,22 @@
 .cat-hop { animation: c-hop 0.38s ease-out; }
 .cat-spin { animation: c-flip 0.7s ease-in-out; transform-origin: 50% 60%; }
 
+@keyframes c-shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-4px) rotate(-3deg); } 40%, 80% { transform: translateX(4px) rotate(3deg); } }
+@keyframes c-boxed { 35% { transform: scale(0.5, 1.22); } 65% { transform: scale(0.68, 0.98); } to { transform: scale(0.6, 1.08); } }
+@keyframes c-bread { 30% { transform: scale(1.14, 0.8); } 60% { transform: scale(0.98, 1.04); } to { transform: scale(1.08, 0.92); } }
+@keyframes c-ink { from, 70% { filter: brightness(0.28) saturate(0.4); } to { filter: brightness(1) saturate(1); } }
+@keyframes c-shades { from { transform: translateY(-70px) rotate(-18deg); opacity: 0; } 20% { opacity: 1; } 85% { transform: translateY(2px); } }
+@keyframes c-wet { 50% { transform: translate(0.7px, -0.7px); } }
+.cat-shake { animation: c-shake 0.45s linear 3; }
+.cat-boxed { animation: c-boxed 0.7s ease-out forwards; }
+.cat-bread { animation: c-bread 0.7s ease-out forwards; }
+.cat-inked { animation: c-ink 5s ease-out; }
+.cat-shake.cat-inked { animation: c-shake 0.45s linear 3, c-ink 3.6s ease-out; }
+.c-shades { animation: c-shades 0.9s cubic-bezier(0.3, 0.1, 0.6, 1) both; }
+.c-wet { animation: c-wet 0.35s ease-in-out infinite; }
+
 .cat-toy { display: none; overflow: visible; }
-[data-toy="box"] { z-index: 1; }
+[data-toy="box"], [data-toy="tiny"] { z-index: 1; }
 [data-toy="dot"] { width: 10px; height: 10px; border-radius: 9999px; background: #ef4444; box-shadow: 0 0 8px 3px rgb(239 68 68 / 0.6); }
 [data-toy="string"] { transform-origin: 0 0; top: 0; left: 0; }
 [data-toy="bowl"][data-empty="true"] .c-food { display: none; }
@@ -50,7 +69,7 @@
 .cat-dots i { width: 4px; height: 4px; border-radius: 9999px; background: #d1d5db; }
 .cat-dots i.on { background: #3b82f6; }
 
-.cat-menu { z-index: 2; pointer-events: auto; width: 252px; max-height: min(352px, calc(100vh - 16px)); overflow-y: auto; overscroll-behavior: contain; padding: 0.5rem; border-radius: 0.9rem; border: 1px solid #e5e7eb; background: #fff; color: #374151; font-size: 0.75rem; box-shadow: 0 8px 30px rgb(0 0 0 / 0.16); }
+.cat-menu { z-index: 2; pointer-events: auto; width: 252px; max-height: min(442px, calc(100dvh - 16px)); overflow-y: auto; overscroll-behavior: contain; padding: 0.5rem; border-radius: 0.9rem; border: 1px solid #e5e7eb; background: #fff; color: #374151; font-size: 0.75rem; box-shadow: 0 8px 30px rgb(0 0 0 / 0.16); }
 .cat-menu button { border-radius: 0.5rem; padding: 0.25rem 0.4rem; }
 .cat-menu button:hover:not(:disabled), .cat-menu button:focus-visible, .cat-menu button[aria-pressed="true"] { background: rgb(127 127 127 / 0.14); }
 .cat-menu button:disabled { opacity: 0.5; }
@@ -67,6 +86,9 @@
 .cat-menu p { margin: 0.5rem 0.2rem 0.25rem; font-size: 0.625rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.65; }
 .cat-tricks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
 .cat-tricks button { border: 1px solid rgb(127 127 127 / 0.2); font-size: 0.6875rem; }
+.cat-moods { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+.cat-moods button { display: flex; flex-direction: column; align-items: center; padding-inline: 0; border: 1px solid rgb(127 127 127 / 0.2); font-size: 0.625rem; }
+.cat-moods span { font-size: 0.95rem; line-height: 1.25rem; }
 .cat-menu li { padding: 0.1rem 0.2rem; }
 .cat-menu time { opacity: 0.55; margin-right: 0.25rem; }
 .cat-badges { display: flex; flex-wrap: wrap; gap: 3px; }

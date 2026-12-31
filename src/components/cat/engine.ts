@@ -3,16 +3,18 @@
 import { meow, purr } from "./meow";
 import { DOOR_CLICKS, readPets, writePets } from "./pet";
 import { AMBIENT, PET_LINES, linesFor } from "./lines";
-import { createRig, type Act } from "./rig";
+import { createRig, type Act, type Mood } from "./rig";
+import type { Kit, Step } from "./kit";
+import { goFishing } from "./fishing";
+import { MOODS, mood, type MoodId } from "./moods";
+import type { Line } from "./pond";
 import { BADGES, change, earn, note, readLife, saveLife } from "./life";
 
-type Toy = "yarn" | "bowl" | "bird" | "mouse" | "feather" | "string" | "box" | "dot";
+const TOY_NAMES = ["yarn", "bowl", "bird", "mouse", "feather", "string", "box", "dot", "shelf", "glass", "shards", "tiny", "keyboard"] as const;
+type Toy = (typeof TOY_NAMES)[number];
 type Point = { x: number; y: number };
 
-/** One step of a plan. Returns true when finished. */
-type Step = (dt: number, t: number) => boolean;
-
-export type Play = "feed" | "yarn" | "feather" | "laser" | "mouse" | "box" | "nap" | "five" | "spin" | "belly" | "zoom";
+export type Play = "feed" | "yarn" | "feather" | "laser" | "mouse" | "box" | "nap" | "five" | "spin" | "belly" | "zoom" | MoodId;
 export type PetControls = {
   play: (what: Play) => void;
   rename: (name: string) => void;
@@ -42,7 +44,7 @@ export function createPet(layer: HTMLElement, hooks: Hooks): PetControls {
   const toyButton = $<HTMLButtonElement>(".cat-toybtn");
   const bubble = $<HTMLElement>(".cat-bubble");
   const toys = Object.fromEntries(
-    (["yarn", "bowl", "bird", "mouse", "feather", "string", "box", "dot"] as const).map((n) => [n, $<HTMLElement>(`[data-toy="${n}"]`)])
+    TOY_NAMES.map((n) => [n, $<HTMLElement>(`[data-toy="${n}"]`)])
   ) as Record<Toy, HTMLElement>;
   const rig = createRig(art);
   const life = readLife();
@@ -84,6 +86,9 @@ export function createPet(layer: HTMLElement, hooks: Hooks): PetControls {
   let nextChatter = performance.now() + 3000;
   let pointer: { x: number; y: number; at: number } | null = null;
   let watch: Point | null = null; // what the eyes are on
+  let feeling: Mood | null = null;
+  let leaving: (() => void) | null = null;
+  let lastMood = "";
   let press: { id: number; x: number; y: number; moved: boolean; long: boolean; timer: number } | null = null;
   let frame = 0;
   let skipped = 0;
@@ -257,8 +262,12 @@ export function createPet(layer: HTMLElement, hooks: Hooks): PetControls {
     };
   };
 
-  const clearToys = () => hide("yarn", "bowl", "bird", "mouse", "feather", "string", "box", "dot");
+  const clearToys = () => hide(...(Object.keys(toys) as Toy[]));
   const run = (name: string, ...steps: Step[]) => {
+    leaving?.();
+    leaving = null;
+    feeling = null;
+    bounce.classList.remove("cat-bread", "cat-boxed");
     clearToys();
     mode = name;
     plan = steps;
@@ -704,7 +713,38 @@ export function createPet(layer: HTMLElement, hooks: Hooks): PetControls {
     run(id, hold("sit", 0.5), hold(id, 2.4), hold("sit", 1));
   };
 
+  const kit: Kit = {
+    get x() { return x; }, set x(n) { x = n; },
+    get y() { return y; }, set y(n) { y = n; },
+    get v() { return v; }, set v(n) { v = n; },
+    get vy() { return vy; }, set vy(n) { vy = n; },
+    get dir() { return dir; }, set dir(n) { dir = n; },
+    get mood() { return feeling; }, set mood(m) { feeling = m; },
+    get watch() { return watch; }, set watch(p) { watch = p; },
+    get unit() { return unit; },
+    get W() { return W; },
+    get vw() { return vw; },
+    get vh() { return vh; },
+    floor, minX, maxX, clearSpot: () => clearSpot(), run, be, face, drive, hold, go, leap, say, float, effect,
+    onLeave: (fn) => (leaving = fn),
+    act: act_,
+    land: (speed) => rig.land(speed / unit),
+    put: (name, tx, ty, turn, flip) => put(name as Toy, tx, ty, turn, flip),
+    hide: (...names) => hide(...(names as Toy[])),
+    toy: (name) => toys[name as Toy],
+    reward: (by, text) => {
+      change(by);
+      if (text) note(text);
+    },
+    happy: (ms) => (happyUntil = now + ms),
+  };
+
   const behaviours: Record<string, () => void> = {
+    ...Object.fromEntries(MOODS.map(([id]) => [id, () => mood(kit, (lastMood = id))])),
+    mood: () => {
+      const rest = MOODS.filter(([id]) => id !== lastMood);
+      behaviours[pick(rest)[0]]();
+    },
     sit: () => run("sit", hold("sit", rand(3, 6))),
     groom: () => run("groom", hold("sit", 0.6), hold("groom", rand(3, 5)), hold("sit", 1)),
     yawn: () => run("yawn", hold("sit", 0.4), hold("yawn", 1.5), hold("sit", 1)),
@@ -853,6 +893,7 @@ export function createPet(layer: HTMLElement, hooks: Hooks): PetControls {
       ["bird", 4],
       ["mouse", tired ? 0 : 4],
       ["yarn", tired ? 0 : 4],
+      ["mood", tired ? 4 : 11],
       ["stalk", near && !tired ? (bored ? 40 : 24) : 0],
     ];
     let roll = Math.random() * weights.reduce((sum, [n, w]) => sum + (n === mode ? 0 : w), 0);
@@ -1039,7 +1080,7 @@ export function createPet(layer: HTMLElement, hooks: Hooks): PetControls {
     settleTimer = later(afterScroll, 900);
     const speed = Math.abs(window.scrollY - lastScroll.y) / clamp(t - lastScroll.at, 16, 100);
     lastScroll = { ...lastScroll, y: window.scrollY, at: t };
-    if (speed < 3.5 || t - lastScroll.startled < 9000 || motion.matches || press || sleepy() || y < floor() || ledge) return;
+    if (speed < 3.5 || mode === "fish" || t - lastScroll.startled < 9000 || motion.matches || press || sleepy() || y < floor() || ledge) return;
     lastScroll.startled = t;
     v = 0;
     run("startled", leap(() => ({ x, y: floor() }), 55), hold("stand", 1.2));
@@ -1076,10 +1117,18 @@ export function createPet(layer: HTMLElement, hooks: Hooks): PetControls {
     if (!ledge) y = floor();
   };
 
+  const covered = (px: number, py: number) =>
+    document.elementsFromPoint(clamp(px, 0, vw - 1), clamp(py, 0, vh - 1)).some((el) => !layer.contains(el) && el.closest(BUSY));
+  /** The nearest place on the floor with nothing tappable behind the cat. */
+  const clearSpot = () => {
+    for (let d = 0; d < vw; d += 40)
+      for (const to of [x - d, x + d])
+        if (to >= minX() && to <= maxX() && [-0.4, 0, 0.4].every((k) => [0.2, 0.55, 0.9].every((h) => !covered(to + W * k, floor() - H * h)))) return to;
+    return clamp(x, minX(), maxX());
+  };
+
   /** Fades and lets clicks through while a link or control is underneath. */
   const checkShy = () => {
-    const covered = (px: number, py: number) =>
-      document.elementsFromPoint(clamp(px, 0, vw - 1), clamp(py, 0, vh - 1)).some((el) => !layer.contains(el) && el.closest(BUSY));
     // Sample both tap targets closely: a small icon link must not slip between the points.
     const under = (el: Element) => {
       const r = el.getBoundingClientRect();
@@ -1161,6 +1210,7 @@ export function createPet(layer: HTMLElement, hooks: Hooks): PetControls {
       lookX: look ? (look.x - hx) / far : 0,
       lookY: look ? (look.y - hy) / far : 0,
       happy: now < happyUntil,
+      mood: feeling,
       calm: motion.matches,
     });
 
@@ -1229,6 +1279,21 @@ export function createPet(layer: HTMLElement, hooks: Hooks): PetControls {
   // Lets a behaviour be asked for by name (handy for trying them out).
   const onDo = (e: Event) => !motion.matches && command((e as CustomEvent<string>).detail);
 
+  /** Something is dangling off the navbar. */
+  const onFish = (e: Event) => {
+    const line = (e as CustomEvent<Line>).detail;
+    if (motion.matches || press || mode === "fall") return;
+    const sleeping = act === "sleep";
+    down();
+    v = 0;
+    x = clamp(x, minX(), maxX());
+    awakeUntil = now + 45000;
+    bubbleUntil = 1;
+    nextChatter = performance.now() + 20000;
+    line.cat = true;
+    goFishing(kit, line, sleeping);
+  };
+  window.addEventListener("cat:fish", onFish);
   hit.addEventListener("pointerdown", onDown);
   hit.addEventListener("pointermove", onDrag);
   hit.addEventListener("pointerup", onUp);
@@ -1291,7 +1356,9 @@ export function createPet(layer: HTMLElement, hooks: Hooks): PetControls {
     },
     destroy() {
       saveLife();
+      leaving?.();
       cancelAnimationFrame(frame);
+      window.removeEventListener("cat:fish", onFish);
       timers.forEach(clearTimeout);
       themeWatch.disconnect();
       prints.forEach((p) => p.remove());

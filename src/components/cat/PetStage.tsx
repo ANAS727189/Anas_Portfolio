@@ -51,7 +51,7 @@ export default function PetStage({ pathname }: { pathname: string }) {
   const place = (at: { x: number; y: number }) => {
     const width = 252;
     const left = Math.min(Math.max(at.x - width / 2, 8), Math.max(8, window.innerWidth - width - 20));
-    const bottom = Math.min(Math.max(window.innerHeight - at.y, 8), Math.max(8, window.innerHeight - 360));
+    const bottom = Math.min(Math.max(window.innerHeight - at.y, 8), Math.max(8, window.innerHeight - 450));
     return { left, bottom, top: "auto" };
   };
 

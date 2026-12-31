@@ -4,7 +4,7 @@
 
 export type Act =
   | "sit" | "stand" | "move" | "stalk" | "crouch" | "air" | "loaf" | "sleep" | "stretch" | "groom" | "yawn"
-  | "held" | "swat" | "scratch" | "knead" | "eat" | "five" | "belly";
+  | "held" | "hang" | "swat" | "scratch" | "knead" | "eat" | "five" | "belly";
 
 export type Pose = {
   hx: number; hy: number; sx: number; sy: number; arch: number;
@@ -26,7 +26,11 @@ export type Frame = {
   lookX: number; lookY: number; // -1 .. 1 in screen space
   happy: boolean;
   calm: boolean;
+  mood?: Mood | null;
 };
+
+/** A face or manner laid over whatever the body is doing. */
+export type Mood = { eyes?: "beg" | "void" | "shades"; tilt?: number; mouth?: number };
 
 const SIT: Pose = {
   hx: -13, hy: -15, sx: 6, sy: -34, arch: 3, nx: 12, ny: -55, hr: 0, yaw: 0.15,
@@ -55,6 +59,7 @@ const POSES: Record<Act, Partial<Pose>> = {
   groom: { ...SIT, nx: 15, ny: -45, hr: 0.35, f0x: 19, f0y: -30, eye: 0, yaw: 0.3 },
   yawn: { ...SIT, hr: -0.25, ny: -57, mouth: 1, eye: 0, ear: 0.4 },
   held: { hx: -3, hy: -30, sx: 3, sy: -58, arch: -2, nx: 6, ny: -74, yaw: 0, f0x: 14, f0y: -34, f1x: -2, f1y: -34, b0x: 6, b0y: -4, b1x: -8, b1y: -4, kx: -3, ky: -10, tb: 1.75, tc: -0.04, ta: 0.2, tf: 3, ear: 0.4 },
+  hang: { hx: -5, hy: -26, sx: 3, sy: -54, arch: -2, nx: 9, ny: -68, hr: -0.15, yaw: 0.25, f0x: 27, f0y: -80, f1x: 19, f1y: -84, b0x: 2, b0y: -2, b1x: -12, b1y: -2, kx: -3, ky: -10, tb: 1.8, tc: -0.05, ta: 0.2, tf: 4, ear: 0.3 },
   swat: { ...SIT, hy: -17, f0x: 33, f0y: -30, yaw: 0.45, nx: 17, ny: -52, ta: 0.2, tf: 5 },
   scratch: { hx: -8, hy: -24, sx: 8, sy: -48, nx: 7, ny: -66, yaw: 0.35, f0x: 24, f0y: -58, f1x: 22, f1y: -48, b0x: -3, b1x: -11, kx: -9, ky: -6, tb: 3.1, tc: 0.14 },
   knead: { hy: -30, sy: -26, ny: -42, yaw: 0.25, eye: 0.15, tb: 4.1 },
@@ -127,7 +132,7 @@ const TAIL = 10;
 export function createRig(svg: SVGSVGElement) {
   const all = (name: string) => Array.from(svg.querySelectorAll<SVGElement>(`[data-r="${name}"]`));
   const parts = Object.fromEntries(
-    ["all", "shank", "leg0", "leg1", "leg2", "leg3", "body", "tail", "rings", "chest", "stripes", "haunch", "head", "face", "earL", "earR", "eyes", "lids", "glad", "pupilL", "pupilR", "mouth", "smile", "muzzle", "collar", "bell", "shadow"].map((n) => [n, all(n)])
+    ["all", "shank", "leg0", "leg1", "leg2", "leg3", "body", "tail", "rings", "chest", "stripes", "haunch", "head", "face", "earL", "earR", "eyes", "lids", "glad", "pupilL", "pupilR", "mouth", "smile", "muzzle", "beg", "void", "shades", "collar", "bell", "shadow"].map((n) => [n, all(n)])
   );
   const set = (name: string, attr: string, value: string) => {
     for (const el of parts[name]) if (el.getAttribute(attr) !== value) el.setAttribute(attr, value);
@@ -188,6 +193,10 @@ export function createRig(svg: SVGSVGElement) {
         p.nx += 3; p.ny += k * 4; p.hr = k * 0.18; p.ear = 0.3;
         p.tb = 3.3 - k * 0.5;
       }
+      if (act === "hang") {
+        p.b0x += s(f.t * 9) * 6; p.b1x -= s(f.t * 9 + 1) * 6;
+        p.b0y += s(f.t * 9 + 1.5) * 3;
+      }
       if (act === "held") {
         p.f0x += s(f.t * 5) * 3; p.f1x -= s(f.t * 5 + 1) * 3;
         p.b0x += s(f.t * 4) * 4; p.b1x += s(f.t * 4 + 2) * 4;
@@ -226,6 +235,9 @@ export function createRig(svg: SVGSVGElement) {
         p.ny += f.lookY * 2;
         p.yaw = clamp(p.yaw + ahead * 0.25, -0.2, 0.8);
       }
+
+      p.hr += f.mood?.tilt ?? 0;
+      if (f.mood?.mouth) p.mouth = f.mood.mouth;
 
       blend = Math.min(1, blend + f.dt / blendTime);
       if (blend < 1) {
@@ -327,6 +339,7 @@ export function createRig(svg: SVGSVGElement) {
       const lx = clamp(f.lookX * turn, -1, 1) * 1.6, ly = clamp(f.lookY, -1, 1) * 1.4;
       set("pupilL", "transform", `translate(${(-7.5 + lx).toFixed(1)} ${(-1 + ly).toFixed(1)}) scale(${wide} 1)`);
       set("pupilR", "transform", `translate(${(7.5 + lx).toFixed(1)} ${(-1 + ly).toFixed(1)}) scale(${wide} 1)`);
+      for (const k of ["beg", "void", "shades"]) set(k, "display", f.mood?.eyes === k ? "inline" : "none");
       set("mouth", "display", p.mouth > 0.1 ? "inline" : "none");
       set("mouth", "ry", (p.mouth * 4.5).toFixed(1));
       set("smile", "display", p.mouth > 0.1 ? "none" : "inline");
@@ -337,7 +350,7 @@ export function createRig(svg: SVGSVGElement) {
       const lowest = Math.max(p.f0y, p.b0y);
       set("shadow", "rx", (clamp(34 + lowest, 14, 34)).toFixed(0));
       set("shadow", "cx", (mx + 2).toFixed(0));
-      set("shadow", "display", act === "held" || act === "air" ? "none" : "inline");
+      set("shadow", "display", act === "held" || act === "hang" || act === "air" ? "none" : "inline");
 
       // Rolling over, for the trick.
       roll = act === "belly" && f.t < 0.6 ? Math.sin((f.t / 0.6) * Math.PI) * 0.25 : 0;
